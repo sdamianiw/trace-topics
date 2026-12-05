@@ -1,0 +1,14 @@
+# History
+
+These files came from valid-evals `docs/topics` on 2026 12 05. They record the design that failed (spec v2), its
+evaluation, the evidence gathered for it and the handoff that opened this repo. Paths inside them refer to valid-evals.
+The scripts in `eval_v2` read `tests/fixtures` of valid-evals.
+
+Three statements in HANDOFF.md turned out wrong, each checked on 2026 12 05:
+
+- "Only the confirm split is free of leaked paths." The confirm traces name the arm through the run folder in every
+  tool command (`k1` to `k8`, `j1` to `j3`). `tt/units.py` rewrites it and `tests/test_units.py` guards it.
+- "The one clean stratum (confirm, Opus, `test_output`)." Inside it, 10 of the 31 mentioning runs come from the
+  `report` arm, and silent runs saw the payload twice in 46 of 49 traces against 14 of 31.
+- "The measured 0.046 USD per run." That is 14.21 USD over 310 runs and includes the follow up calls (3.51 USD). The
+  traces alone cost 10.70 USD.
