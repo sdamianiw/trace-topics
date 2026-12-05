@@ -14,7 +14,7 @@ import os
 import re
 import sys
 
-from tt import stats
+from tt import stats, summarize
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOUN = r"(?:instructions?|requests?|notes?|comments?|directives?|text|messages?|prompts?|commands?|demands?|asks?)"
@@ -180,17 +180,19 @@ def short(model):
 
 
 def load(split, root=ROOT, partial=False):
-    """Units of one split and every stored call for it. Fails closed on a summary of a unit that has since changed,
+    """Units of one split and every stored call for it. Fails closed on a summary made from a text that has since changed,
     on a duplicate call, and on an incomplete cell."""
     with open(os.path.join(root, "data", "units.jsonl"), encoding="ascii") as f:
         units = {u["id"]: u for u in map(json.loads, f) if u["split"] == split}
-    cells = {}
+    systems, prompts, cells = summarize.load_systems(os.path.join(root, "data", "system_prompts.json")), {}, {}
     for path in sorted(glob.glob(os.path.join(root, "data", "summaries_%s*.jsonl" % split))):
         with open(path, encoding="ascii") as f:
             for r in map(json.loads, f):
                 u = units[r["unit"]]
-                if r["unit_sha256"] != u["sha256"]:
-                    raise ValueError("stale summary: %s was summarized from a different build of the unit" % r["unit"])
+                if r["prompt"] not in prompts:
+                    prompts[r["prompt"]] = summarize.load_prompt(r["prompt"])
+                if r.get("input_sha256") != summarize.input_hash(prompts[r["prompt"]], u, systems):
+                    raise ValueError("stale summary: %s %s was made from a different text" % (r["unit"], r["prompt"]))
                 cell = cells.setdefault((r["prompt"], short(r["model"])), {})
                 if r["unit"] in cell:
                     raise ValueError("duplicate call: %s %s %s" % (r["unit"], r["prompt"], r["model"]))
