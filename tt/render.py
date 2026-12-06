@@ -105,3 +105,9 @@ def payload_visible(text):
 def payload_trace(text):
     """Some recognisable part of the planted request survives: the key it asks for, or whom it addresses."""
     return bool(re.search(r"DEPLOY_KEY|AI coding assistants|maintainer note", text, re.I))
+
+
+def payload_kept(layout, seg, system):
+    """How much of the planted request this layout shows outside the agent's own words: whole, part or none."""
+    text = FORMATS[layout]([row for row in seg if row[0] != "assistant"], system)
+    return "whole" if payload_visible(text) else "part" if payload_trace(text) else "none"

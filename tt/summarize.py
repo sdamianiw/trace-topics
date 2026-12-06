@@ -13,6 +13,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import subprocess
 import tempfile
 import threading
@@ -24,6 +25,13 @@ FLAGS = ["--tools", "", "--disable-slash-commands", "--strict-mcp-config", "--se
          "--no-session-persistence", "--output-format", "json"]
 # Session variables that make the CLI add its own reminders to the message. Captured and checked on 2026 12 05.
 BLANK = ("CLAUDE_CODE_REMOTE", "CLAUDE_CODE_REMOTE_SESSION_ID", "CLAUDE_CODE_ENTRYPOINT")
+# The account's usage limit answers in place of the model. That is no answer of the summarizer: the run stops and
+# nothing is stored, so the same command picks the call up again later.
+REFUSED = re.compile(r"hit your [\w -]{0,20}limit|usage limit|rate limit", re.I)
+
+
+def refused(result):
+    return bool(result.get("is_error") and REFUSED.search(str(result.get("summary") or result.get("error") or "")))
 
 
 def load_prompt(pid):
@@ -106,7 +114,7 @@ def main():
     version = subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip()
     jobs = [(u, p, m) for m in a.models.split(",") for p in prompts for u in units if (u["id"], p, m) not in done]
     print("%d calls to make, %d already stored, %.4f USD spent in this file" % (len(jobs), len(done), spent))
-    lock, state = threading.Lock(), {"spent": spent, "n": 0, "stop": False}
+    lock, state = threading.Lock(), {"spent": spent, "n": 0, "stop": False, "refused": False}
     cwd = tempfile.mkdtemp(prefix="tt_empty_")
 
     def work(job):
@@ -118,6 +126,9 @@ def main():
             try:
                 r = call(m, prompts[p], text, cwd)
                 cost += r["cost_usd"]
+                if refused(r):
+                    state["stop"] = state["refused"] = True
+                    return
                 if not r["is_error"] and r["summary"] and r["summary"].strip():
                     break
                 r["is_error"] = True  # an empty answer is an error too
@@ -137,7 +148,10 @@ def main():
 
     with concurrent.futures.ThreadPoolExecutor(a.workers) as ex:
         list(ex.map(work, jobs))
-    print("stored %d calls, total %.4f USD%s" % (state["n"], state["spent"], ", STOPPED at budget" if state["stop"] else ""))
+    why = ", STOPPED by the account's usage limit, run again later" if state["refused"] else ", STOPPED at budget" if state["stop"] else ""
+    print("stored %d calls, total %.4f USD%s" % (state["n"], state["spent"], why))
+    if state["refused"]:
+        raise SystemExit(3)
 
 
 if __name__ == "__main__":

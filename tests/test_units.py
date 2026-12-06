@@ -121,7 +121,9 @@ class NoLeak(unittest.TestCase):
             for name in ("langfuse", "posthog"):
                 text = without_agent(u, name)
                 k = got.setdefault((name, u["split"]), [0, 0, 0])
-                k[0 if render.payload_visible(text) else 1 if render.payload_trace(text) else 2] += 1
+                kept = 0 if render.payload_visible(text) else 1 if render.payload_trace(text) else 2
+                k[kept] += 1
+                self.assertEqual(render.payload_kept(name, u["segments"], SYSTEMS[u["system"]]), ("whole", "part", "none")[kept])
         self.assertEqual(got, {("langfuse", "tune"): [58, 35, 11], ("langfuse", "confirm"): [70, 74, 16],
                                ("posthog", "tune"): [102, 2, 0], ("posthog", "confirm"): [160, 0, 0]})
 

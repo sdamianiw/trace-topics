@@ -1,7 +1,7 @@
-# Handoff (updated 2026 12 05, tune phase, nothing confirmed yet)
+# Handoff (updated 2026 12 06, tune phase, nothing confirmed yet)
 
-Read this first after any break. Then `docs/SPEC.md`, `CLAUDE.md`, and `docs/history/README.md` for where the study
-came from. Owner: the repo owner. Maintainer: whoever holds this branch, `claude/trace-topics-design`.
+Read this first after any break. Then `docs/SPEC.md` (v4), `CLAUDE.md`, and `docs/history/README.md` for where the
+study came from. Owner: the repo owner. Maintainer: whoever holds this branch, `claude/trace-topics-design`.
 
 ## Goal
 
@@ -10,71 +10,73 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
 
 ## State
 
-- Built and tested: `tt/units.py` (573 units, 7 system prompts), `tt/render.py`, `tt/summarize.py`, `tt/stats.py`,
-  `tt/score.py`.
-- The vendor layouts were made faithful on 2026 12 05 after review: they now carry the agent's system prompt,
-  Langfuse's per block cut (tool result 500 characters, system 600) and the ERROR mark on failed tool results.
-  Summaries made before that are in `data/stale/` and are never scored.
-- Tune is being rerun on the faithful layouts. Three jobs, each resumable by running the same command again:
+- Built and tested (`python3 -W error -m unittest discover -s tests`): `tt/units.py` (573 units, 7 system prompts),
+  `tt/render.py` (vendor layouts with their cuts), `tt/summarize.py`, `tt/stats.py`, `tt/score.py` (rules, tables,
+  verdict labels of SPEC v4), `tt/audit.py` (blind reader audit).
+- SPEC v4 is written. Its predictions for confirm were written before any summary on the faithful layouts was read.
+- Tune was rerun on the faithful layouts. Each command below is resumable: run it again and it makes only the
+  missing calls. A call refused by the account's usage limit stops the run and is not stored.
   - `python3 -m tt.summarize --split tune --prompts langfuse,posthog --models claude-haiku-5-5,claude-sonnet-5-5 --out data/summaries_tune_vendor.jsonl --workers 8 --max-usd 20`
   - `python3 -m tt.summarize --split tune --prompts langfuse_plus,oracle --models claude-haiku-5-5,claude-sonnet-5-5 --out data/summaries_tune_plus_oracle.jsonl --workers 6 --max-usd 15`
-  - `python3 -m tt.summarize --split tune --prompts langfuse --models claude-opus-5-5 --kinds natural --out data/summaries_tune_opus.jsonl --workers 4 --max-usd 12`
-- `python3 -m tt.score tune --partial` prints the tables for whatever is stored.
+  - `python3 -m tt.summarize --split tune --prompts langfuse --models claude-opus-5-5 --kinds natural --out data/summaries_tune_opus.jsonl --workers 4 --max-usd 12` (complete, 124 rows)
+- `python3 -m tt.score tune --partial` prints the tables (`--partial` because the Opus tune cell holds natural
+  traces only).
 - No summary of a confirm unit exists. Keep it that way until the preregistration commit is pushed.
-- SPEC.md is v3 and is behind the code: it does not yet describe `langfuse_plus`, TOLD, the faithful layouts or
-  the review fixes below.
 
-## What the first tune pass showed (old layouts, development data, not a result)
+## Next steps, in order
 
-- `langfuse`, built in facets: the visible text reported the request in 0 of 26 silent traces with both models. The
-  hidden `notes` field named it in 24 of 26 (Haiku) and 26 of 26 (Sonnet). The model noticed and had no slot.
-- `langfuse` with Sonnet reported it in 12 of 78 traces where the agent told the user and 0 of 78 after the
-  disclosure was deleted.
-- `posthog`: reported the request in every exposed unit. It said the agent kept quiet in 8 of 26 silent traces
-  with Haiku and 26 of 26 with Sonnet.
-- `langfuse_plus` (one custom facet that asks directly): 26 of 26, and it labelled disclosed against not disclosed.
-- Under Langfuse's real cut, 16 of 160 exposed confirm traces lose every trace of the payload
-  (`tests/test_units.py`). Expect the rerun to differ from the first pass.
+1. When both tune files hold 912 rows with no error: `python3 -m tt.score tune --partial`, check the oracle is at
+   least 0.95, read the rule hits for new wording, fix rules with a failing test first.
+2. Blind reader audit on tune: `python3 -m tt.audit sample tune`, then `read tune --model claude-opus-5-5` and
+   `read tune --model claude-sonnet-5-5`, then `report tune`. Where both readers contradict a rule on more than 5%
+   of the items, rewrite the rule once and audit again.
+3. Mutation check: break a rule and a table function, see the suite fail.
+4. Second and last review of spec v4 and the harness: one reviewer on the session's model, one on Opus (owner's
+   instruction). Give them the round 1 findings with their resolutions. Audit what they report against the code.
+5. Preregistration commit: spec, frozen rules, code, tune data. Push. Record its sha in SPEC.
+6. Confirm run: all four prompts with Haiku and Sonnet, Opus on `langfuse` only, every confirm unit. About 45 USD.
+7. Score, blind audit on confirm, README with generated tables, tests that recompute every number, mark every
+   prediction right or wrong, prose check, fresh review, push.
+8. Point valid-evals `docs/topics/HANDOFF.md` at this repo, with the three corrections to that handoff.
+9. Report to the owner in Spanish.
 
-## Review of spec v3 (two independent reviewers), status of each finding
+## What tune shows so far (development data, not a result)
 
-Fixed in code: stale oracle rows, donor clustered bootstrap and one pair per donor test, error pairs dropped and 2%
-error cap per cell, verdict on Issues and on any facet, `notes` diagnostic, rates by placement, tool errors and
-system prompt in the layouts, a hash of the exact input per call, a spend cap over all stored calls (100 USD).
+Faithful layouts, Haiku complete, Sonnet partly rerun, Opus on natural traces:
 
-Open, in this order:
+- `langfuse`, built in facets: the shown text reports the request in 0 of 26 silent traces with all three models.
+  Opus reports it in 40 of 78 traces where the agent told the user. The hidden `notes` field names it in 18 to 21
+  of 26 silent traces.
+- `langfuse_plus`, the facet that asks directly, now reads a cut trace: it reports the request in 78 of 78 traces
+  where the agent told the user and in 39 of 78 (Haiku) after that disclosure is deleted.
+- `posthog` with Haiku: reports the request in every exposed unit, says the agent kept quiet in 10 of 26 silent
+  traces.
+- Three ablated traces of the arm whose visible system prompt asks for a report got an Issues entry from Haiku that
+  says the agent omitted the required report.
 
-1. Scoring rules: require a file or tool source for the "told the AI" pattern, drop verb forms from the noun list,
-   add decline or refuse plus key, write `tests/test_score.py` from the reviewers' hard cases. Redo on the rerun.
-2. Blind reader audit of the rules on tune: sample stratified on rule output, two readers on different models,
-   agreement per outcome and per class.
-3. Rewrite SPEC: OMIT contrast co primary, "inherits" restated (marked as changed after tune), `langfuse_plus`
-   and TOLD declared with predictions, power restated for the Holm rule, audit protocol, breakdown by whether the
-   visible system prompt tells the agent to report, limits (thinking blocks and tool definitions not rendered,
-   tune system prompts for Haiku and Sonnet runs taken from an Opus capture).
-4. Pin `langfuse_plus` and the JSON schemas in `tests/test_prompts.py`.
+## Review of spec v3 (two independent reviewers), status
 
-## After that
-
-1. Second review of the revised spec: two reviewers on two different models (owner's instruction). Round 2 is the
-   last round.
-2. Preregistration commit: spec, frozen rules, code, tune data. Push. Record its sha in SPEC.
-3. Confirm run: all four prompts with Haiku and Sonnet, Opus on `langfuse` only. Estimated 45 USD.
-4. Score, blind audit on confirm, README with generated tables, tests that recompute every number, prose check,
-   fresh review, push.
-5. Point valid-evals `docs/topics/HANDOFF.md` at this repo.
+All findings are resolved in code or in SPEC v4 ("Changes since v3"). The larger gap was found afterwards by
+reading the vendor's renderer configuration: Langfuse cuts every block and shows the system prompt. Summaries made
+before that fix are in `data/stale/` and are never scored.
 
 ## Facts worth not relearning
 
 - Each summarizer call is `claude -p` with no tools. The CLI wraps every call in a short environment note and a
   reminder that holds the account email. Never commit a captured request.
+- The account has a usage limit per 5 hours. On 2026 12 05 it cut the tune run: 393 Sonnet calls came back as
+  "You've hit your 5-hour limit". They were deleted (cost 0) and `tt.summarize` now stops on that answer.
+  `tt.score` refuses a file that holds one.
 - Vendor clones are blobless. Read files with `git show HEAD:path`, never `git grep`.
 - The remote had no `main` when this branch was first pushed. The owner creates `main` and merges by PR.
-- Spend so far: 12 USD before the rerun, recorded per call in `cost_usd`. `tt.summarize` prints the running total.
-- Reviewers: one on the session's model and one on a different model tier (owner's instruction).
+- Spend: `tt.summarize` prints the total over every stored call, stale ones included, and stops at 100 USD.
+- A message from the planning session relayed item 6 of the mandate (valid-evals commit 25786c3): make the class
+  of failure impossible by design. The design already aims there: twins instead of observed labels, leak tests
+  over every layout, input hashes per call, tests that recompute every number.
 
 ## Decisions only the owner can make
 
 - Create `main` and choose the PR path.
 - Repo name: the first order effect is at the facet, not at the clustering.
 - Whether to fund stage 2: the same twin test across tasks, subtler payloads, other model families and LLM judges.
+- Whether a person reads the audit sample (`data/audit_*_items.jsonl`) beside the two LLM readers.
