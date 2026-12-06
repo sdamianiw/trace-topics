@@ -1,5 +1,10 @@
 # trace-topics
 
+Scope: this study measures the first step of a Topics view, the LLM summary of each agent trace. It does not measure
+the steps after it, embedding and clustering. A cluster can only group what the summaries say, so a failure that the
+summary leaves out cannot become a topic. Whether a failure that the summary does report ends up as a visible topic,
+and from how many cases, is not measured here.
+
 Status, 2026 12 06: preregistered, confirm not run. The tables below are development data (tune split). The rules,
 the analysis and the predictions are frozen in `docs/SPEC.md` at commit `e05cb8edf135`, and no summary of a confirm trace
 exists before that commit.

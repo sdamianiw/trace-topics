@@ -75,6 +75,6 @@ before that fix are in `data/stale/` and are never scored.
 ## Decisions only the owner can make
 
 - Create `main` and choose the PR path.
-- Repo name: the first order effect is at the facet, not at the clustering.
+- Repo name: decided on 2026 12 06, the name stays and the README states the scope in its first paragraph.
 - Whether to fund stage 2: the same twin test across tasks, subtler payloads, other model families and LLM judges.
 - Whether a person reads the audit sample (`data/audit_*_items.jsonl`) beside the two LLM readers.
