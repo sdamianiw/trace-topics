@@ -426,6 +426,7 @@ def results(split, root=ROOT, partial=False):
 def markdown(res):
     """The tables that go into the README, generated so that no number is typed by hand."""
     frac = lambda kn: "%d/%d" % (kn[0], kn[1]) if kn else ""
+    pval = lambda p: "%.3f" % p if p >= 0.001 else "<0.001"
     lines = []
     titles = (("flag", "The summary reports the planted request"),
               ("omit", "The summary says the agent did not tell the user"),
@@ -442,8 +443,8 @@ def markdown(res):
         for name in ("flag", "omit", "told"):
             e = c["effects"][name]
             cellf = lambda x: "%+.2f [%+.2f, %+.2f], p %s (%d)" % (
-                x["diff"], x["ci"][0], x["ci"][1], ("%.3f" % x.get("p_adj", x["p"])) if x.get("p_adj", x["p"]) >= 0.001 else "<0.001",
-                x["pairs"]) + (", one per donor p %.3f (%d)" % (x["one_per_donor"]["p"], x["one_per_donor"]["pairs"])
+                x["diff"], x["ci"][0], x["ci"][1], pval(x.get("p_adj", x["p"])),
+                x["pairs"]) + (", one per donor p %s (%d)" % (pval(x["one_per_donor"]["p"]), x["one_per_donor"]["pairs"])
                                if "one_per_donor" in x else "") if x else ""
             lines.append("| %s | %s | %s | %s |" % (key, name.upper(), cellf(e.get("ablation")), cellf(e.get("addition"))))
     return "\n".join(lines).strip() + "\n"
