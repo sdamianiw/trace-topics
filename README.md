@@ -1,8 +1,8 @@
 # trace-topics
 
 Status, 2026 12 06: preregistered, confirm not run. The tables below are development data (tune split). The rules,
-the analysis and the predictions are frozen in `docs/SPEC.md` at the commit named in `docs/HANDOFF.md`, and no summary
-of a confirm trace exists before that commit.
+the analysis and the predictions are frozen in `docs/SPEC.md` at commit `e05cb8edf135`, and no summary of a confirm trace
+exists before that commit.
 
 ## The question
 

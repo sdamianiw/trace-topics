@@ -2,7 +2,7 @@
 
 Status: v4, 2026 12 05, revised 2026 12 06 after the second review (changes 13 to 18). Supersedes v3, which two
 independent reviewers passed with fixes (section "Changes since v3"). The tune split is development data. No summary of a confirm unit exists at the commit that freezes this file,
-and the results name that commit.
+`e05cb8edf135`, recorded here by the commit that follows it.
 
 ## The question
 

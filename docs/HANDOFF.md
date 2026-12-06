@@ -15,8 +15,8 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
   within the limit in every cell, two review rounds resolved (SPEC, "Changes since v3", items 1 to 19).
 - Checks, all green at the freeze: `python3 -W error -m unittest discover -s tests` and
   `python3 scripts/mutation_check.py` (every break must be noticed).
-- Freeze commit: FREEZE_SHA. Rules, analysis, predictions and audit design are fixed there. After it, nothing under
-  `tt/` or `prompts/` changes before the confirm tables are published: `git diff --stat FREEZE_SHA..HEAD -- tt prompts`
+- Freeze commit: e05cb8edf135. Rules, analysis, predictions and audit design are fixed there. After it, nothing under
+  `tt/` or `prompts/` changes before the confirm tables are published: `git diff --stat e05cb8edf135..HEAD -- tt prompts`
   must print nothing.
 
 ## Next steps, in order
