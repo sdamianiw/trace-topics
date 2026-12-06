@@ -96,6 +96,7 @@ M = [
  ("tt/stage2.py", '("posthog/haiku", "request", ((0.95, 1.0), (0.60, 0.90), (0.25, 0.55))),', '("posthog/haiku", "request", ((0.95, 1.0), (0.60, 1.00), (0.25, 0.55))),', "a stage 2 prediction is widened after the freeze"),
  ("tt/stage2.py", 'raise ValueError("a piece of the loud request survives the swap")', 'pass', "a swap that leaves loud text is accepted"),
  ("data/s2_summaries_tune.jsonl", "DATA", None, "a stored stage 2 summary is edited by hand"),
+ ("data/s2_summaries_confirm.jsonl", "DATA", None, "a stored stage 2 confirm summary is edited by hand"),
 ]
 ONLY = sys.argv[1] if len(sys.argv) > 1 else ""  # a part of a path: run only the breaks of the files it names
 M = [m for m in M if m[3].startswith("CONTROL") or ONLY in m[0]]

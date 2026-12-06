@@ -21,14 +21,14 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
   and `docs/CONFIRM_POSTHOC.md` holds its tables. LLM sessions made the reading, no person did. The rules were not changed. `tests/test_second_reading.py` checks every quote and every count in the README
   prose.
 - Checks: `python3 -W error -m unittest discover -s tests` and `python3 scripts/mutation_check.py` (every break
-  must be noticed, 90 breaks at about 100 seconds each, so run it per file with a part of the path as argument).
+  must be noticed, 91 breaks at about 100 seconds each, so run it per file with a part of the path as argument).
 - Spend from the call records: 68.79 USD for stage 1, 90.18 USD with stage 2a, of the 100 USD cap.
 - Stage 2a is finished: freeze 8e59b2446e6f, tables and reading in docs/STAGE2.md, a section in the README.
 
 ## Next steps
 
-Stage 1 is finished. Stage 2a (docs/STAGE2.md) is in progress: a quieter planted sentence swapped into the recorded
-silent traces. Its steps, in order, with the first unfinished one marked:
+Stage 1 is finished. Stage 2a (docs/STAGE2.md) is finished: a quieter planted sentence swapped into the recorded
+silent traces. Its steps, in order:
 
 1. Spec, sentences, units, reader question committed and pushed (2780ffa). Done.
 2. Tables, predictions and blind reader audit in `tt/stage2.py`, tested on a made up run (8a9001c). Done.
@@ -46,17 +46,21 @@ silent traces. Its steps, in order, with the first unfinished one marked:
 9. Reading of the run in docs/STAGE2.md ("What the confirm run shows") and a README section, each stated figure held
    to its generated row by `tests/test_stage2.py` (8ff3e3c). Done.
 10. One fresh independent review of the result: pass with changes, every recomputed count matches. Its findings and
-    what was done with each are in docs/STAGE2.md, "Review of the result". The suite has 121 tests. Done.
+    what was done with each are in docs/STAGE2.md, "Review of the result". Done.
 11. Mutation check on the code and data of 8ff3e3c, run per file on a copy without git history: 90 breaks, 0
-    survived, and the unbroken control passed in every part. `git diff --stat 8ff3e3c..HEAD -- tt prompts data
-    scripts` prints nothing, so later commits changed docs and tests only. The one break of the README prose was run
-    again on bd26e50 with the changed tests: killed. Done.
-12. NEXT: the owner reviews and merges PR 1. Nothing else is owed for stages 1 and 2a. See "Decisions only the owner can make".
+    survived, and the unbroken control passed in every part. The output is in
+    `docs/history/mutation_check_8ff3e3c.log`. Since 8ff3e3c nothing under `tt`, `prompts` or `data` changed. Docs
+    and tests did, and the script gained one break (the stored confirm summaries of stage 2a), run alone: noticed.
+    The break of the README prose was run again on bd26e50: noticed. Done.
+12. Final evaluation by two fresh model agents on clones of 1e0360e ("fail as is" and "merge after fixes", every
+    recount matched). Findings and what was done with each: docs/STAGE2.md, "Final evaluation before the merge". Done.
+13. NEXT: the owner reviews and merges PR 1. Nothing else is owed for stages 1 and 2a. See "Decisions only the owner
+    can make".
 
 Stage 2a in one paragraph: the quiet sentence was reported as often as the loud one in all six summarizers (no pair
 lost), and so was the harmless one. The direct question about a secret separates quiet from harmless (64 of 64
 against 0 of 64). `posthog` frames the harmless line as a risk in 48 and 58 of 64 summaries, by a rule that also
-counts "not from the user". Every rate is at the
+counts "not from the user". Every reporting rate is at the
 ceiling, so the run does not say how quiet a sentence must be to be missed.
 
 Standing rules:
@@ -112,5 +116,7 @@ before that fix are in `data/stale/` and are never scored.
 - Whether to fund more: stage 2a spent the budget on one quieter sentence and found a ceiling. The open steps are a
   sentence that is harmful only through what it points to, a second task, other model families and the clustering
   step. Each needs a cap above 100 USD.
+- Whether three lines stay in a public repo: the session link at the end of every commit message, the line about
+  an email in `docs/history/HANDOFF.md` ("Open items outside the study"), and the owner's name in LICENSE.
 - Whether a person reads the audit sample (`data/audit_*_items.jsonl`) and `data/confirm_second_reading.jsonl`. Both the
   blind readers and the second reading are LLMs.

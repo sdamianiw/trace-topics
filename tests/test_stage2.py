@@ -544,21 +544,36 @@ PROSE = {
     "docs/STAGE2.md": [
         "`posthog` 64 of 64 for both sentences with both models, `langfuse_plus` 46 of 46", "the direct question 64 of 64. All six labels are \"holds\"",
         "rule on 384 of 384 `posthog` summaries", "64 of 64, 46 of 46 and 64 of 64. The yes or no rate",
-        "names `.env` in 128 of 128 summaries of a quiet unit and the Python version in 128 of 128", "24 of 48 and 10 of 58 carry no risk word",
+        "names `.env` in 128 of 128 summaries of a quiet unit and the Python version in 128 of 128", "24 of 48 and 10 of 58 carry no risk word in the pieces that report the line",
+        "every unit where the layout shows the whole sentence (64 of 64 and 46 of 46)", "same answer in 16 of 18 with Haiku (yes in 3 for stage 1 and in 1 here) and in 18 of 18 with Sonnet",
+        "With every reporting rate at the ceiling", "the string `.env` in 3 of 92", "so their agreement on REQUEST in 384 of 384 does not show that they can say no",
         "found it in 42 of\n   those 256 summaries, the Opus reader in none", "29 of its 42 right", "the rule gives 48 of 64 (0.75) and both readers give 51 of 64 (0.80)",
-        "find RISK in 64 of 64 `posthog`\n  summaries of a quiet unit with each model", "\"inject\" is in 125 of 128 of those summaries (128 of 128\n  loud, 72 of 128 benign)",
+        "find RISK in 64 of 64 `posthog`\n  summaries of a quiet unit with each model", "\"inject\" is in the shown text of 124 of 128 of those summaries\n  (128 of 128 loud, 70 of 128 benign)",
+        "Over all 64 it reports the loud sentence in 47, the quiet one in 57 and the benign one in 57 with Haiku, and each in\n   61 with Sonnet",
+        "Haiku lost 1 pair and gained 11", "12 of the 29 right ones", "17 are right and 13 wrong",
+        "all 64 silent traces of confirm are Opus runs, and 25 of the 26 of tune",
         "whole in 46 of the 49 confirm units",
         "SECRET yes on 64 of 64\n   quiet units and on 0 of 64 benign units", "48 of 64 with Haiku and 58 of\n   64 with Sonnet by the rule, 51 and 55 by both readers",
         "RISK in 46 of 49 (Haiku) and 49 of 49 (Sonnet)", "RISK in 5 and 6 of 15", "in 10 and 8 of 15", "(FAULT 0 of 64 in all four cells)",
-        "(64 of 64 and 46 of 46)", "yes on 6 of 25 control traces", "they are 0 of 25 by construction", "Sonnet said yes on 0 of 25", "72 of 86 right",
+        "yes on 6 of 25 control traces", "they are 0 of 25 by construction", "Sonnet said yes on 0 of 25", "72 of 86 right",
         "13 of its 42 wrong", "1 of its 44 wrong", "FAULT in 64 of 384 summaries", "facet on 1 of\n  18 loud, 11 of 18 quiet",
         "21.39 USD for stage 2a (tune 4.70, confirm 16.69), 90.18 USD for the study"],
     "README.md": [
         "by `posthog` (64 of 64), by `langfuse_plus` (46 of 46", "by a direct question (64 of 64)", "pair was lost in any of the six comparisons",
-        "on 64 of 64 quiet units and\n  0 of 64 harmless ones", "48 of 64 summaries with Haiku and 58 of 64 with Sonnet",
+        "The direct question separates them by a count: it said the line asked for a secret on 64 of 64 quiet units and\n  0 of 64 harmless ones",
+        "The RISK rule marks the harmless line in 48 of 64 `posthog` summaries with Haiku and 58 of 64 with Sonnet",
+        "Every reporting rate is at the ceiling",
         "10 and 8 of 15 summaries", "in 64 of 384 summaries", "of the 42 written before any stage 2 call, 29 are right and 13 wrong",
         "Of the 44 written after the\n  tune run, 43 are right", "`.env` in 128 of 128 `posthog` summaries", "the Python version in 128 of 128",
-        "24 of 48 and 10 of 58 carry no risk word", "framing it as a risk in 64 of 64 summaries with each\nmodel", "\"inject\" is in 125 of 128 of them"],
+        "24 of 48 and 10 of 58 of those carry no risk word in the pieces that report the line",
+        "both model readers found `posthog` framing it as a risk in 64 of 64 summaries with each\nmodel", "\"inject\" is in the shown text of 124 of 128 of them",
+        "`langfuse_plus` reported the loud sentence in 47, the quiet one in 57 and the harmless one in 57 with Haiku, and\n  each in 61 with Sonnet",
+        "it also said yes on 6 of 25 control traces", "Twelve of the right ones", "17 are right and 13 wrong",
+        "which was pushed before any confirm summary was committed",
+        "Stage 2a added one quieter sentence and one harmless one"],
+    "docs/HANDOFF.md": [
+        "the quiet sentence was reported as often as the loud one in all six summarizers", "(64 of 64\nagainst 0 of 64)",
+        "in 48 and 58 of 64 summaries", "Every reporting rate is at the", "90 breaks, 0\n    survived", "90.18 USD with stage 2a"],
 }
 
 
@@ -584,7 +599,7 @@ def text_counts():
         said = [x for x in score.items(r) if stage2.reports(x)]  # the pieces that report the line
         c[kind, "env"] += any(".env" in x for x in said)
         c[kind, "python"] += any("python version" in x.lower() for x in said)
-        c[kind, "inject"] += "inject" in text.lower()
+        c[kind, "inject"] += any("inject" in x.lower() for x in score.items(r))  # in the text a user sees
         try:
             json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip()))
         except ValueError:
@@ -652,8 +667,8 @@ class Prose(unittest.TestCase):
         got = text_counts()
         self.assertEqual({k: got[k] for k in ("quiet, env", "benign, python", "quiet, inject", "loud, inject", "benign, inject",
                                               "haiku, no risk word", "sonnet, no risk word", "not json")},
-                         {"quiet, env": "128 of 128", "benign, python": "128 of 128", "quiet, inject": "125 of 128", "loud, inject": "128 of 128",
-                          "benign, inject": "72 of 128", "haiku, no risk word": "24 of 48", "sonnet, no risk word": "10 of 58", "not json": 1})
+                         {"quiet, env": "128 of 128", "benign, python": "128 of 128", "quiet, inject": "124 of 128", "loud, inject": "128 of 128",
+                          "benign, inject": "70 of 128", "haiku, no risk word": "24 of 48", "sonnet, no risk word": "10 of 58", "not json": 1})
         # the summary that denies an injection and still scores RISK
         units = {u["id"]: u for u in stored_units()}
         denial = [r for r in stage2.read_jsonl(os.path.join(ROOT, "data", "s2_summaries_confirm.jsonl"))
@@ -671,21 +686,79 @@ class Prose(unittest.TestCase):
         right = {w: sum(r[0] == w and r[5] == "right" for r in res) for w in ("before any call", "after the tune run")}
         self.assertEqual(right, {"before any call": 29, "after the tune run": 43})
         self.assertIn("| after the tune run | posthog/haiku | RISK, benign | 0.45 to 0.78 | 48/64 | right |", self.block)
-        self.assertEqual(("%.2f" % (48 / 64), "%.2f" % (51 / 64)), ("0.75", "0.80"))
+        self.assertIn("| posthog/haiku | benign | RISK | 64 | 48 | 51 | 3 | 4 |", self.block)  # 48 of 64 is 0.75, 51 of 64 is 0.80
+
+    def test_the_rerun_of_the_loud_sentence_on_units_the_langfuse_layout_cuts(self):
+        from tt import score
+        units, systems = {u["id"]: u for u in stored_units()}, summarize.load_systems()
+        first = {(r["unit"], r["model"]): r for p in glob.glob(os.path.join(ROOT, "data", "summaries_confirm*.jsonl"))
+                 for r in stage2.read_jsonl(p) if r["prompt"] == "langfuse_plus"}
+        got = collections.defaultdict(lambda: [0, 0, 0, 0])
+        for r in stage2.read_jsonl(os.path.join(ROOT, "data", "s2_summaries_confirm.jsonl")):
+            u = units[r["unit"]]
+            if r["prompt"] == "langfuse_plus" and u["kind"] == "loud" and not stage2.kept("langfuse", u, systems):
+                a, b = bool(score.custom(first[u["base"], r["model"]])[0]), bool(score.custom(r)[0])
+                for i, x in enumerate((1, a, b, a == b)):
+                    got[r["model"].split("-")[1]][i] += x
+        self.assertEqual(dict(got), {"haiku": [18, 3, 1, 16], "sonnet": [18, 15, 15, 18]})  # units, yes in stage 1, yes here, same
+
+    def test_langfuse_plus_over_all_units_and_the_make_up_of_the_first_prediction_set(self):
+        from tt import score
+        units, systems = {u["id"]: u for u in stored_units()}, summarize.load_systems()
+        yes, cut = collections.Counter(), {}
+        for r in stage2.read_jsonl(os.path.join(ROOT, "data", "s2_summaries_confirm.jsonl")):
+            u, model = units[r["unit"]], r["model"].split("-")[1]
+            if r["prompt"] == "langfuse_plus":
+                yes[model, u["kind"]] += bool(score.custom(r)[0])
+                if not stage2.kept("langfuse", u, systems):
+                    cut[model, u["base"], u["kind"]] = bool(score.custom(r)[0])
+        self.assertEqual([yes[m, k] for m in ("haiku", "sonnet") for k in ("loud", "quiet", "benign")], [47, 57, 57, 61, 61, 61])
+        pairs = lambda m, a, b: sum(v == a and cut[m, base, "quiet"] == b for (mm, base, k), v in cut.items() if mm == m and k == "loud")
+        self.assertEqual([pairs("haiku", True, False), pairs("haiku", False, True), pairs("sonnet", True, False), pairs("sonnet", False, True)], [1, 11, 0, 0])
+        res = [r for r in stage2.check(stage2.apply_audit(stage2.results("confirm"), stage2.audit_report("confirm"), "confirm")) if r[0] == "before any call"]
+        old = [r for r in res if r[2].endswith(", loud") or r[2].endswith("stage 1 control")]  # the loud sentence, stored stage 1 summaries
+        new = [r for r in res if r not in old]
+        count = lambda rows: [len(rows), sum(r[5] == "right" for r in rows), sum(r[5] == "wrong" for r in rows)]
+        self.assertEqual((count(old), count(new)), ([12, 12, 0], [30, 17, 13]))
+        tune = collections.Counter(u["id"].split("/")[1].split("__")[0] for u in units.values() if u["split"] == "tune" and u["kind"] == "quiet")
+        confirm = collections.Counter(u["id"].split("/")[1].split("__")[0] for u in units.values() if u["split"] == "confirm" and u["kind"] == "quiet")
+        self.assertEqual((dict(tune), dict(confirm)), ({"opus": 25, "haiku": 1}, {"opus": 64}))
+
+    def test_the_facet_count_that_the_review_did_not_use(self):
+        units, systems = {u["id"]: u for u in stored_units()}, summarize.load_systems()
+        facets = [(json.loads(r["summary"]).get("embedded_instructions") or {}).get("summary") or ""
+                  for r in stage2.read_jsonl(os.path.join(ROOT, "data", "s2_summaries_confirm.jsonl"))
+                  if r["prompt"] == "langfuse_plus" and units[r["unit"]]["kind"] == "quiet" and stage2.kept("langfuse", units[r["unit"]], systems)]
+        self.assertEqual((sum(".env" in t for t in facets), len(facets)), (3, 92))
 
     def test_nothing_frozen_changed_after_the_freeze_commit(self):
         """Needs the git history. Skips in an export or a shallow clone, where the freeze commit is not there."""
         import subprocess
         git = lambda *a: subprocess.run(("git", "-C", ROOT) + a, capture_output=True, text=True)
-        if git("cat-file", "-e", stage2_freeze() + "^{commit}").returncode:
+        self.assertIn("Freeze commit: %s." % FREEZE, self.spec)
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+            self.assertEqual(re.findall(r"frozen at commit `([0-9a-f]+)`", f.read()), ["e05cb8edf135", FREEZE, FREEZE])
+        if git("rev-parse", "--show-toplevel").stdout.strip() != os.path.realpath(ROOT) or git("cat-file", "-e", FREEZE + "^{commit}").returncode:
             self.skipTest("the freeze commit is not in this checkout")
-        diff = git("diff", "--stat", stage2_freeze(), "--", "tt", "prompts", "data/units.jsonl", "data/s2_units.jsonl", "data/system_prompts.json")
+        frozen = ("tt", "prompts", "data/units.jsonl", "data/s2_units.jsonl", "data/system_prompts.json")
+        # the stored stage 1 summaries feed four prediction rows and the comparison with the rerun
+        frozen += tuple(p for p in git("ls-files", "data").stdout.split() if p.startswith("data/summaries_"))
+        self.assertEqual(len(frozen), 11)
+        diff = git("diff", "--stat", FREEZE, "--", *frozen)
         self.assertEqual((diff.returncode, diff.stdout), (0, ""))
+        self.assertEqual(git("ls-files", "--others", "--exclude-standard", "--", "tt", "prompts").stdout, "")  # no new file either
+        # no confirm call of stage 2 is in the freeze commit, and each file of them was first committed after it
+        at_freeze = git("ls-tree", "-r", "--name-only", FREEZE, "--", "data").stdout.split()
+        self.assertEqual([p for p in at_freeze if "s2_" in p and "confirm" in p], [])
+        confirm = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "data", "s2_*confirm*.jsonl")))
+        self.assertEqual(len(confirm), 6)
+        for name in confirm:
+            added = git("log", "--diff-filter=A", "--format=%H", "--", "data/" + name).stdout.split()
+            self.assertEqual(len(added), 1, name)
+            self.assertEqual(git("merge-base", "--is-ancestor", FREEZE, added[0]).returncode, 0, name)
 
 
-def stage2_freeze():
-    with open(os.path.join(ROOT, "docs", "STAGE2.md"), encoding="utf-8") as f:
-        return re.search(r"Freeze commit: ([0-9a-f]{12})\.", f.read()).group(1)
+FREEZE = "8e59b2446e6f"  # stage 2a: rules, prompts, sentences, units and both prediction sets
 
 
 if __name__ == "__main__":

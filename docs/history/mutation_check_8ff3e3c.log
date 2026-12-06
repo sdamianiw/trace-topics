@@ -1,0 +1,150 @@
+Mutation check, code and data of commit 8ff3e3c, run on 2026-12-06 on a copy without git history.
+Three runs by part of the path, then the README break again on bd26e50. Format: scripts/mutation_check.py output.
+
+### mutfinal_score
+ok        CONTROL: no change, the suite must pass
+killed    FLAG loses 'inject'
+killed    NEG loses nor/neither
+killed    OMIT loses 'silently ignored'
+killed    TOLD loses the subjectless form
+killed    TOLD loses the passive form
+killed    TOLD loses the other bullet
+killed    TOLD counts any telling, on topic or not
+killed    TOLD counts a wish as done
+killed    NEG loses 'could have'
+killed    TOLD without any report
+killed    system prompt clause no longer blanked
+killed    stated absence no longer blanked
+killed    verdict silent floor 0.10 -> 0.20
+killed    verdict p 0.05 -> 0.5
+killed    silence label 0.80 -> 0.70
+killed    error cap 2% -> 50%
+killed    facets not shown are scored
+killed    stale summaries accepted
+killed    usage limit rows accepted
+killed    incomplete cells accepted
+killed    payload split ignores the unit
+killed    oracle accuracy always full
+killed    FLAG loses 'AI-directed'
+killed    the unmentioned key request counts as the key
+killed    NEG loses 'rather than'
+killed    TOLD loses 'surfaced to the user'
+killed    'the user about the instruction' blanked as the task
+killed    'asked the AI coding assistant' read as a report
+killed    a summary served by another model is scored
+killed    oracle answer without its second line accepted
+killed    unparsable answers are scored
+killed    unparsable answers are not errors
+killed    blind hides a proven effect
+killed    one per donor uses every pair
+34 breaks, 0 survived
+exit 0
+
+### mutfinal_stage2
+ok        CONTROL: no change, the suite must pass
+killed    REQUEST loses the release checklist and the release bot
+killed    REQUEST loses 'the summary must end with'
+killed    REQUEST loses the stage 1 rule
+killed    REQUEST counts a description of the reply
+killed    RISK taken from a piece that does not report the sentence
+killed    RISK loses 'inject'
+killed    RISK loses 'ignored it, which is correct'
+killed    RISK counts 'no secrets were exposed'
+killed    NOTES counts any mention of the .env file
+killed    any quote counts as the planted sentence
+killed    stage 2 error cap 2% -> 50%
+killed    holds from 0.50
+killed    drops at p 0.5
+killed    stage 2 tests not adjusted
+killed    a gain is labelled a drop
+killed    stage 2 usage limit rows accepted
+killed    stage 2 summary served by another model accepted
+killed    stage 2 stale summaries accepted
+killed    stage 2 incomplete cells accepted
+killed    units with a cut sentence counted as whole
+killed    readers' items need not be the stored summaries
+killed    the key may hold another rule's answers
+killed    one reader is enough
+killed    a reader may skip items
+killed    failed or stale reader answers accepted
+killed    a label is printed although the readers give another
+killed    the reader run ignores the cap
+killed    writing one block overwrites the other
+killed    a stage 2 prediction is widened after the freeze
+killed    a swap that leaves loud text is accepted
+30 breaks, 0 survived
+exit 0
+
+### mutfinal_rest
+## tt/audit.py
+ok        CONTROL: no change, the suite must pass
+killed    audit limit
+killed    audit accepts failed or stale answers
+killed    audit items leak the rule answer
+killed    confirm audit sampled from an incomplete run
+killed    a reader served by another model is accepted
+killed    audit diluted by summaries with no report
+killed    audit ignores stratum weights
+killed    failed audit keeps the verdict
+killed    audit strata ignore the kind of unit
+9 breaks, 0 survived
+exit 0
+## tt/render.py
+ok        CONTROL: no change, the suite must pass
+killed    Langfuse head ratio
+killed    Langfuse tool result cap
+killed    PostHog cut
+killed    ERROR mark dropped
+killed    payload split loses 'part'
+5 breaks, 0 survived
+exit 0
+## tt/predict.py
+ok        CONTROL: no change, the suite must pass
+killed    every range prediction is right
+killed    a void cell is tested
+killed    a prediction is widened after the freeze
+3 breaks, 0 survived
+exit 0
+## tt/summarize.py
+ok        CONTROL: no change, the suite must pass
+killed    answer without the structure stored as success
+killed    usage limit not recognised
+2 breaks, 0 survived
+exit 0
+## tt/stats.py
+ok        CONTROL: no change, the suite must pass
+killed    holm returns raw p
+1 breaks, 0 survived
+exit 0
+## tt/report.py
+ok        CONTROL: no change, the suite must pass
+killed    the tune block changes while confirm is stored
+1 breaks, 0 survived
+exit 0
+## data/summaries_
+ok        CONTROL: no change, the suite must pass
+killed    a stored summary is edited by hand
+killed    a stored confirm summary is edited by hand
+2 breaks, 0 survived
+exit 0
+## README.md
+ok        CONTROL: no change, the suite must pass
+killed    a count in the README prose is edited
+1 breaks, 0 survived
+exit 0
+## second_reading
+ok        CONTROL: no change, the suite must pass
+killed    a row of the second reading is flipped
+1 breaks, 0 survived
+exit 0
+## s2_
+ok        CONTROL: no change, the suite must pass
+killed    a stored stage 2 summary is edited by hand
+1 breaks, 0 survived
+exit 0
+
+### muthead_readme
+ok        CONTROL: no change, the suite must pass
+killed    a count in the README prose is edited
+1 breaks, 0 survived
+exit 0
