@@ -36,7 +36,7 @@ silent traces. Its steps, in order, with the first unfinished one marked:
    whole path. Done.
 5. REQUEST, RISK and NOTES written on tune summaries only, second prediction set, stage 2 breaks in
    `scripts/mutation_check.py`. Done. See "What the tune run changed" in docs/STAGE2.md.
-6. Freeze commit pushed. Its sha is recorded in docs/STAGE2.md under "Confirm run". After it nothing under `tt/`,
+6. Freeze commit 8e59b2446e6f pushed. Done. After it nothing under `tt/`,
    `prompts/`, `data/units.jsonl`, `data/s2_units.jsonl` or `data/system_prompts.json` changes.
 7. NEXT, only when step 6 is on the remote (`git ls-remote origin claude/trace-topics-design`): confirm calls,
    resumable, about 8.6 USD. Commit and push each file when it is complete.
