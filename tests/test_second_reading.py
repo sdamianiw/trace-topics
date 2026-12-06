@@ -127,6 +127,8 @@ class SecondReading(unittest.TestCase):
             text = f.read()
         _, block = report.stored(text)
         prose = text.replace(block, "")
+        # the stage 2a section is held to the stage 2 tables by tests/test_stage2.py
+        prose = prose.replace(prose[prose.index("## Stage 2a"):prose.index("## How it is measured")], "")
         allowed = {"%s of %s" % ab for ab in re.findall(r"(\d+)/(\d+)", block)} | derived()
         allowed |= set(re.findall(r"\d+ of \d+", block))
         stated = set(re.findall(r"\d+ of \d+", prose))

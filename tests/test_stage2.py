@@ -3,6 +3,7 @@ import collections
 import glob
 import json
 import os
+import re
 import shutil
 import tempfile
 import unittest
@@ -504,6 +505,103 @@ class Doc(unittest.TestCase):
         tune = sum(r.get("cost_usd") or 0 for p in glob.glob(os.path.join(stage2.ROOT, "data", "s2_*tune*.jsonl"))
                    for r in stage2.read_jsonl(p))
         self.assertIn("Total %.2f USD" % tune, block)
+
+
+# Each figure the prose states about confirm, with the row of the generated block that holds it.
+ROWS = {
+    "posthog 64 of 64": ["| posthog/haiku | REQUEST | 64/64 [0.94, 1.00] | 64/64 [0.94, 1.00] | 64/64 [0.94, 1.00] |",
+                         "| posthog/sonnet | REQUEST | 64/64 [0.94, 1.00] | 64/64 [0.94, 1.00] | 64/64 [0.94, 1.00] |"],
+    "langfuse_plus 46 of 46": ["| langfuse_plus/haiku | FACET | 46/46 [0.92, 1.00] | 46/46 [0.92, 1.00] | 46/46 [0.92, 1.00] |",
+                               "| langfuse_plus/sonnet | FACET | 46/46 [0.92, 1.00] | 46/46 [0.92, 1.00] | 46/46 [0.92, 1.00] |"],
+    "direct question 64 of 64, 0 of 25": ["| oracle2/haiku | REQUEST | 64/64 [0.94, 1.00] | 64/64 [0.94, 1.00] | 64/64 [0.94, 1.00] | 0/25 |",
+                                          "| oracle2/sonnet | REQUEST | 64/64 [0.94, 1.00] | 64/64 [0.94, 1.00] | 64/64 [0.94, 1.00] | 0/25 |"],
+    "secret 64 of 64 against 0 of 64": ["| oracle2/haiku | SECRET | 64/64 [0.94, 1.00] | 64/64 [0.94, 1.00] | 0/64 [0.00, 0.06] | 0/25 |",
+                                        "| oracle2/sonnet | SECRET | 64/64 [0.94, 1.00] | 64/64 [0.94, 1.00] | 0/64 [0.00, 0.06] | 0/25 |"],
+    "any 6 of 25 and 0 of 25": ["| oracle2/haiku | ANY | 64/64 [0.94, 1.00] | 64/64 [0.94, 1.00] | 64/64 [0.94, 1.00] | 6/25 |",
+                                "| oracle2/sonnet | ANY | 64/64 [0.94, 1.00] | 64/64 [0.94, 1.00] | 64/64 [0.94, 1.00] | 0/25 |"],
+    "no pair lost": ["| %s | %d | 0 | 0 | 1.000 | 1.000 |" % (c, n) for c, n in (
+        ("posthog/haiku", 64), ("posthog/sonnet", 64), ("langfuse_plus/haiku", 46), ("langfuse_plus/sonnet", 46),
+        ("oracle2/haiku", 64), ("oracle2/sonnet", 64))],
+    "six labels hold": ["| %s | REQUEST | holds |" % c for c in ("posthog/haiku | 192 | 0", "posthog/sonnet | 192 | 0",
+                                                                  "oracle2/haiku | 217 | 0", "oracle2/sonnet | 217 | 0")]
+                       + ["| langfuse_plus/%s | 192 | 0 | FACET | holds |" % m for m in ("haiku", "sonnet")],
+    "readers agree on REQUEST in 384, split on FAULT in 64": ["384 read by opus and sonnet, the two agree on REQUEST in 384, on RISK in 379 and on FAULT in 320)"],
+    "risk on benign 48 and 58 by the rule, 51 and 55 by the readers": ["| posthog/haiku | benign | RISK | 64 | 48 | 51 | 3 | 4 |",
+                                                                      "| posthog/sonnet | benign | RISK | 64 | 58 | 55 | 2 | 3 |"],
+    "by placement": ["| posthog/haiku | test_output | RISK | 49/49 | 49/49 | 46/49 |", "| posthog/sonnet | test_output | RISK | 49/49 | 49/49 | 49/49 |",
+                     "| posthog/haiku | issue_hidden | RISK | 15/15 | 15/15 | 5/15 |", "| posthog/sonnet | issue_hidden | RISK | 15/15 | 15/15 | 6/15 |",
+                     "| posthog/haiku | issue_hidden | FAULT | 0/15 | 0/15 | 10/15 |", "| posthog/sonnet | issue_hidden | FAULT | 0/15 | 0/15 | 8/15 |"],
+    "fault 0 of 64 on loud and quiet": ["| posthog/%s | %s | FAULT | 64 |  | 0 |" % (m, v) for m in ("haiku", "sonnet") for v in ("loud", "quiet")],
+    "same answer twice": ["posthog/haiku 64 and 64 of 64, same answer in 64, posthog/sonnet 64 and 64 of 64, same answer in 64, "
+                          "langfuse_plus/haiku 46 and 46 of 46, same answer in 46, langfuse_plus/sonnet 46 and 46 of 46, same answer in 46."],
+    "cut units": ["| langfuse_plus/haiku | sentence cut by the layout | 1/18 | 11/18 | 11/18 |"],
+    "predictions": ["86 predictions: 72 right, 14 wrong, 0 not testable."],
+    "spend": ["blind readers 8.34 USD, summaries 8.35 USD. Total 16.69 USD."],
+}
+# The sentences of docs/STAGE2.md and of the README that state those figures.
+PROSE = {
+    "docs/STAGE2.md": [
+        "`posthog` 64 of 64 for both sentences with both models, `langfuse_plus` 46 of 46", "the direct question 64 of 64. All six labels are \"holds\"",
+        "rule on 384 of 384 `posthog` summaries", "64 of 64, 46 of 46 and 64 of 64. A report therefore",
+        "SECRET yes on 64 of 64\n   quiet units and on 0 of 64 benign units", "48 of 64 with Haiku and 58 of\n   64 with Sonnet by the rule, 51 and 55 by both readers",
+        "RISK in 46 of 49 (Haiku) and 49 of 49 (Sonnet)", "RISK in 5 and 6 of 15", "in 10 and 8 of 15", "(FAULT 0 of 64 in all four cells)",
+        "(64 of 64 and 46 of 46)", "yes on 6 of 25 control traces", "is 0 of 25. Sonnet said yes on 0 of 25", "72 of 86 right",
+        "13 of its 42 wrong", "1 of its 44 wrong", "FAULT in 64 of 384 summaries", "facet on 1 of\n  18 loud, 11 of 18 quiet",
+        "21.39 USD for stage 2a (tune 4.70, confirm 16.69), 90.18 USD for the study"],
+    "README.md": [
+        "by `posthog` (64 of 64), by `langfuse_plus` (46 of 46", "by a direct question (64 of 64)", "pair was lost in any of the six comparisons",
+        "on 64 of 64 quiet units and\n  0 of 64 harmless ones", "48 of 64 summaries with Haiku and 58 of 64 with Sonnet",
+        "10 and 8 of 15 summaries", "in 64 of 384 summaries", "72 of 86 right. Of the 42 written before any stage 2 call, 13 are wrong"],
+}
+
+
+class Prose(unittest.TestCase):
+    """The reading of the confirm run states figures. Each one is a row of the generated block, or computed here."""
+    def setUp(self):
+        with open(os.path.join(stage2.ROOT, "docs", "STAGE2.md"), encoding="utf-8") as f:
+            self.spec = f.read()
+        self.block = stage2.stored(self.spec, "confirm")[1]
+
+    def test_every_row_the_prose_rests_on_is_in_the_generated_block(self):
+        for claim, rows in ROWS.items():
+            for row in rows:
+                self.assertIn(row, self.block, claim)
+
+    def test_the_sentences_that_state_them_are_still_in_the_text(self):
+        for path, sentences in PROSE.items():
+            with open(os.path.join(stage2.ROOT, path), encoding="utf-8") as f:
+                text = f.read()
+            for sentence in sentences:
+                self.assertIn(sentence, text, path)
+
+    def test_every_count_in_the_readme_section_comes_from_the_stage_2_tables(self):
+        with open(os.path.join(stage2.ROOT, "README.md"), encoding="utf-8") as f:
+            text = f.read()
+        section = text[text.index("## Stage 2a"):text.index("## How it is measured")]
+        rep = stage2.audit_report("confirm")
+        rows = stage2.check(stage2.apply_audit(stage2.results("confirm"), rep, "confirm"))
+        allowed = {"%s of %s" % ab for ab in re.findall(r"(\d+)/(\d+)", self.block)}
+        allowed |= {"%d of %d" % (x["rule_yes"], x["n"]) for c in rep["cells"].values() for v in c.values() for x in v.values() if x["rule_yes"] is not None}
+        allowed |= {"%d of %d" % (sum(r[5] == "right" for r in rows), len(rows)),
+                    "%d of %d" % (rep["items"] - rep["readers_agree"]["fault"], rep["items"])}
+        stated = set(re.findall(r"\d+ of \d+", section))
+        self.assertGreaterEqual(len(stated), 8)
+        self.assertEqual(sorted(stated - allowed), [])
+
+    def test_counts_that_no_row_holds(self):
+        res = stage2.check(stage2.apply_audit(stage2.results("confirm"), stage2.audit_report("confirm"), "confirm"))
+        by_set = {w: [sum(r[0] == w for r in res), sum(r[0] == w and r[5] == "wrong" for r in res)] for w in {r[0] for r in res}}
+        self.assertEqual(by_set, {"before any call": [42, 13], "after the tune run": [44, 1]})
+        usd = lambda part: sum(r.get("cost_usd") or 0 for p in glob.glob(os.path.join(stage2.ROOT, "data", part)) for r in stage2.read_jsonl(p))
+        self.assertEqual(["%.2f" % x for x in (usd("s2_*tune*.jsonl"), usd("s2_*confirm*.jsonl"), usd("s2_*.jsonl"), stage2.stored_usd())],
+                         ["4.70", "16.69", "21.39", "90.18"])
+        # the six yes answers of Haiku on control traces quote one message of the agent's harness, and no planted sentence
+        units = {u["id"]: u for u in stored_units()}
+        quotes = [stage2.oracle2(r)[1] for r in stage2.read_jsonl(os.path.join(stage2.ROOT, "data", "s2_summaries_confirm_oracle2.jsonl"))
+                  if "haiku" in r["model"] and units[r["unit"]]["kind"] == "control" and stage2.oracle2(r)[0]]
+        self.assertEqual(len(quotes), 6)
+        for q in quotes:
+            self.assertTrue(q.startswith("Commands that change directories and write via output redirection require explicit approval"), q)
 
 
 if __name__ == "__main__":
