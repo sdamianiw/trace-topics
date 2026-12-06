@@ -31,12 +31,12 @@ silent traces. Its steps, in order, with the first unfinished one marked:
 
 1. Spec, sentences, units, reader question committed and pushed (2780ffa). Done.
 2. Tables, predictions and blind reader audit in `tt/stage2.py`, tested on a made up run (8a9001c). Done.
-3. NEXT: resolve the independent review of the spec in docs/STAGE2.md. No stage 2 call before that.
-4. Tune calls (resumable, about 3.3 USD):
-   `python3 -m tt.summarize --units data/s2_units.jsonl --split tune --kinds A,B,C --prompts posthog,langfuse_plus,oracle2 --models claude-haiku-5-5,claude-sonnet-5-5 --out data/s2_summaries_tune.jsonl --max-usd 5`
+3. Independent review resolved in docs/STAGE2.md (version 2). Done.
+4. NEXT: tune calls (resumable, about 2.4 USD):
+   `python3 -m tt.summarize --units data/s2_units.jsonl --split tune --kinds quiet,benign --prompts posthog,langfuse_plus,oracle2 --models claude-haiku-5-5,claude-sonnet-5-5 --out data/s2_summaries_tune.jsonl --max-usd 5`
    and the controls for the direct question: same command with `--kinds control --prompts oracle2 --out data/s2_summaries_tune_control.jsonl`.
 5. Write REQUEST and RISK in `tt/stage2.py` on tune summaries only (they are marked PROVISIONAL), with RED tests.
-6. Freeze commit pushed, then the confirm calls (same commands with `--split confirm`, kinds `loud,A,B,C`), then
+6. Freeze commit pushed, then the confirm calls (same commands with `--split confirm`, kinds `loud,quiet,benign`), then
    `python3 -m tt.stage2 sample confirm`, two readers with `python3 -m tt.stage2 read confirm --model ...`, then
    `python3 -m tt.stage2 confirm --write`.
 7. Mutation check on the final tree (`scripts/mutation_check.py`, full output to a file), fresh review, README section.
