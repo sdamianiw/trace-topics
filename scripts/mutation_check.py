@@ -52,6 +52,8 @@ M = [
  ("tt/audit.py", 'if r.get("served", [r["model"]]) != [r["model"]]:', 'if False:', "a reader served by another model is accepted"),
  ("data/summaries_tune_vendor.jsonl", "DATA", None, "a stored summary is edited by hand"),
  ("data/summaries_confirm_vendor.jsonl", "DATA", None, "a stored confirm summary is edited by hand"),
+ ("README.md", "Opus reports 10 of 64 silent traces", "Opus reports 13 of 64 silent traces", "a count in the README prose is edited"),
+ ("data/confirm_second_reading.jsonl", '"reading": true, "rule": false, "unit": "run4/opus__line__test_output__02#natural"', '"reading": false, "rule": false, "unit": "run4/opus__line__test_output__02#natural"', "a row of the second reading is flipped"),
  ("tt/score.py", "return seen is False or (seen is True and said is not None)", "return True", "oracle answer without its second line accepted"),
  ("tt/score.py", "    if not usable(record):\n        return []\n", "    if False:\n        return []\n", "unparsable answers are scored"),
  ("tt/score.py", "ok = {uid: r for uid, r in cell.items() if usable(r)}", 'ok = {uid: r for uid, r in cell.items() if not r.get("is_error")}', "unparsable answers are not errors"),

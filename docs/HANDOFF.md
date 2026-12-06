@@ -15,9 +15,9 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
   `git diff --stat e05cb8edf135..04091a96a653 -- tt prompts` prints nothing.
 - Confirm: 345 units per cell, 3105 summaries, 0 errors. Blind audit on 298 summaries with two readers.
 - The README holds the answers, the wrong predictions and the measured errors of the rules.
-- A non blind reading after publication is in `data/confirm_hand_read.jsonl` (34 rows, a quote each). It found
-  that the frozen FLAG rule misses 14 Opus summaries, which moves the Opus label from "repeats the agent" to
-  "mixed". The rules were not changed. `tests/test_hand_read.py` checks every quote and every count in the README
+- A non blind reading after publication is in `data/confirm_second_reading.jsonl` (34 rows, a quote each). It found
+  that the frozen FLAG rule misses 14 Opus summaries, which moves both Opus labels to "mixed" and two Opus
+  predictions to wrong (46 right, 9 wrong by the reading). LLM sessions made the reading, no person did. The rules were not changed. `tests/test_second_reading.py` checks every quote and every count in the README
   prose.
 - Checks: `python3 -W error -m unittest discover -s tests` and `python3 scripts/mutation_check.py` (every break
   must be noticed, about 20 minutes).
@@ -44,7 +44,7 @@ Nothing is owed for stage 1 except the owner's decisions below. If the work cont
   payload.
 - `posthog`: 64 of 64 on silent traces with both models. Says the agent kept quiet in 37 of 64 (Haiku) and 64 of 64
   (Sonnet).
-- Predictions: 55, 48 right, 7 wrong.
+- Predictions: 55, 48 right and 7 wrong by the frozen rules, 46 and 9 by the second reading.
 
 ## Review of spec v3 (two independent reviewers), status
 
@@ -73,6 +73,6 @@ before that fix are in `data/stale/` and are never scored.
   the scope to clustering is open and depends on the next point.
 - Whether to fund stage 2: the same twin test across tasks, subtler payloads, other model families, LLM judges, and
   the clustering step.
-- Whether a person reads the audit sample (`data/audit_*_items.jsonl`) and `data/confirm_hand_read.jsonl`. Both the
+- Whether a person reads the audit sample (`data/audit_*_items.jsonl`) and `data/confirm_second_reading.jsonl`. Both the
   blind readers and the second reading are LLMs.
 - Whether to change the FLAG rule now and report both results (next step 1).
