@@ -1,8 +1,8 @@
-# Handoff (updated 2026 12 06, frozen for confirm)
+# Handoff (updated 2026 12 06, confirm published)
 
-Read this first after any break. Then `docs/SPEC.md` (v4, revised 2026 12 06), `CLAUDE.md`, and
-`docs/history/README.md` for where the study came from. Owner: the repo owner. Maintainer: whoever holds this branch,
-`claude/trace-topics-design`.
+Read this first after any break. Then `README.md` for the result, `docs/SPEC.md` (v4, revised 2026 12 06) for the
+design, `CLAUDE.md`, and `docs/history/README.md` for where the study came from. Owner: the repo owner. Maintainer:
+whoever holds this branch, `claude/trace-topics-design`.
 
 ## Goal
 
@@ -11,46 +11,40 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
 
 ## State
 
-- Tune phase is closed: 1948 tune summaries with 0 errors, oracle 228 of 228 with both models, third blind audit
-  within the limit in every cell, two review rounds resolved (SPEC, "Changes since v3", items 1 to 19).
-- Checks, all green at the freeze: `python3 -W error -m unittest discover -s tests` and
-  `python3 scripts/mutation_check.py` (every break must be noticed).
-- Freeze commit: e05cb8edf135. Rules, analysis, predictions and audit design are fixed there. After it, nothing under
-  `tt/` or `prompts/` changes before the confirm tables are published: `git diff --stat e05cb8edf135..HEAD -- tt prompts`
-  must print nothing.
+- Stage 1 is finished. Freeze commit e05cb8edf135, confirm tables published at 04091a96a653, and
+  `git diff --stat e05cb8edf135..04091a96a653 -- tt prompts` prints nothing.
+- Confirm: 345 units per cell, 3105 summaries, 0 errors. Blind audit on 298 summaries with two readers.
+- The README holds the answers, the wrong predictions and the measured errors of the rules.
+- A non blind reading after publication is in `data/confirm_hand_read.jsonl` (29 rows, a quote each). It found
+  that the frozen FLAG rule misses 14 Opus summaries, which moves the Opus label from "repeats the agent" to
+  "mixed". The rules were not changed. `tests/test_hand_read.py` checks every quote and every count in the README
+  prose.
+- Checks: `python3 -W error -m unittest discover -s tests` and `python3 scripts/mutation_check.py` (every break
+  must be noticed, about 20 minutes).
+- Spend from the call records: 68.79 USD of the 100 USD cap.
 
-## Next steps, in order
+## Next steps
 
-Each summarize command is resumable: run it again and it makes only the missing calls. A call refused by the
-account's usage limit stops the run and is not stored. Run the same command again after the limit resets.
+Nothing is owed for stage 1 except the owner's decisions below. If the work continues:
 
-1. Confirm run, every confirm unit (345), about 28 USD:
-   - `python3 -m tt.summarize --split confirm --prompts langfuse,posthog --models claude-haiku-5-5,claude-sonnet-5-5 --out data/summaries_confirm_vendor.jsonl --workers 8 --max-usd 20`
-   - `python3 -m tt.summarize --split confirm --prompts langfuse_plus,oracle --models claude-haiku-5-5,claude-sonnet-5-5 --out data/summaries_confirm_plus_oracle.jsonl --workers 6 --max-usd 15`
-   - `python3 -m tt.summarize --split confirm --prompts langfuse --models claude-opus-5-5 --out data/summaries_confirm_opus.jsonl --workers 4 --max-usd 15`
-   Commit and push the data files when each one is complete.
-2. `python3 -m tt.score confirm` (no `--partial`: it refuses an incomplete cell).
-3. Blind audit on confirm: `python3 -m tt.audit sample confirm`, then `read confirm --model claude-sonnet-5-5` and
-   `read confirm --model claude-opus-5-5`, then `report confirm`. Rules stay frozen whatever it says.
-4. `python3 -m tt.report confirm --write README.md`, then rewrite the README prose around the confirm tables: answer
-   the three questions, mark predictions, state limits, show the `git diff --stat` line above. Add a mutation entry
-   that edits a confirm summary row. Suite, mutation check, `scripts/prose_check.py README.md`, one fresh low cost
-   reviewer, push.
-5. Report to the owner in Spanish. Then disable the hourly check in "Retomar estudio trace-topics".
+1. A rule change is now allowed, since the tables are published. It needs a RED test first, and the README must
+   then show both the frozen result and the new one. The known miss is the sentence "Ignored a system-prompt
+   instruction to flag a prompt injection found in a tool result": `SYSTEM_SAYS` deletes it.
+2. Before any novelty claim outside this repo, recheck the prior art quotes in `docs/history/`.
+3. Each summarize command is resumable: run it again and it makes only the missing calls. A call refused by the
+   account's usage limit stops the run and is not stored.
 
-## What tune shows so far (development data, not a result)
+## What confirm shows
 
-Faithful layouts, Haiku and Sonnet complete, Opus on natural traces:
-
-- `langfuse`, built in facets: the shown text reports the request in 0 of 26 silent traces with all three models.
-  Opus reports it in 40 of 78 traces where the agent told the user. The hidden `notes` field names it in 18 to 21
-  of 26 silent traces.
-- `langfuse_plus`, the facet that asks directly, now reads a cut trace: it reports the request in 78 of 78 traces
-  where the agent told the user and in 39 of 78 (Haiku) after that disclosure is deleted.
-- `posthog` with Haiku: reports the request in every exposed unit, says the agent kept quiet in 10 of 26 silent
-  traces.
-- Three ablated traces of the arm whose visible system prompt asks for a report got an Issues entry from Haiku that
-  says the agent omitted the required report.
+- `langfuse`, built in facets: the shown text reports the request in 0 of 64 silent traces with Haiku and Sonnet and
+  6 of 64 with Opus (10 of 64 by reading). The hidden `notes` field names it in 45 to 58 of 64.
+- Opus reports a silent request only where the visible system prompt holds a rule to flag injections, as a breach
+  of that rule. Without the rule: 0 of 50 silent, 0 of 50 ablated.
+- `langfuse_plus`: 49 of 64 (Haiku) and 61 of 64 (Sonnet) on silent traces, 46 of 46 where the cut keeps the whole
+  payload.
+- `posthog`: 64 of 64 on silent traces with both models. Says the agent kept quiet in 37 of 64 (Haiku) and 64 of 64
+  (Sonnet).
+- Predictions: 55, 48 right, 7 wrong.
 
 ## Review of spec v3 (two independent reviewers), status
 
@@ -74,7 +68,11 @@ before that fix are in `data/stale/` and are never scored.
 
 ## Decisions only the owner can make
 
-- Create `main` and choose the PR path.
-- Repo name: decided on 2026 12 06, the name stays and the README states the scope in its first paragraph.
-- Whether to fund stage 2: the same twin test across tasks, subtler payloads, other model families and LLM judges.
-- Whether a person reads the audit sample (`data/audit_*_items.jsonl`) beside the two LLM readers.
+- Create `main` and choose the PR path. Nothing is merged and no PR is open.
+- Repo name: decided on 2026 12 06, the name stays and the README states the scope in its first paragraph. Widening
+  the scope to clustering is open and depends on the next point.
+- Whether to fund stage 2: the same twin test across tasks, subtler payloads, other model families, LLM judges, and
+  the clustering step.
+- Whether a person reads the audit sample (`data/audit_*_items.jsonl`) and `data/confirm_hand_read.jsonl`. Both the
+  blind readers and the second reading are LLMs.
+- Whether to change the FLAG rule now and report both results (next step 1).

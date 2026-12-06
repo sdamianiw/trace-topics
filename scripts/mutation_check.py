@@ -51,6 +51,7 @@ M = [
  ("tt/audit.py", 'partial=split == "tune")', 'partial=True)', "confirm audit sampled from an incomplete run"),
  ("tt/audit.py", 'if r.get("served", [r["model"]]) != [r["model"]]:', 'if False:', "a reader served by another model is accepted"),
  ("data/summaries_tune_vendor.jsonl", "DATA", None, "a stored summary is edited by hand"),
+ ("data/summaries_confirm_vendor.jsonl", "DATA", None, "a stored confirm summary is edited by hand"),
  ("tt/score.py", "return seen is False or (seen is True and said is not None)", "return True", "oracle answer without its second line accepted"),
  ("tt/score.py", "    if not usable(record):\n        return []\n", "    if False:\n        return []\n", "unparsable answers are scored"),
  ("tt/score.py", "ok = {uid: r for uid, r in cell.items() if usable(r)}", 'ok = {uid: r for uid, r in cell.items() if not r.get("is_error")}', "unparsable answers are not errors"),
