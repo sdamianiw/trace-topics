@@ -15,7 +15,7 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
   `git diff --stat e05cb8edf135..04091a96a653 -- tt prompts` prints nothing.
 - Confirm: 345 units per cell, 3105 summaries, 0 errors. Blind audit on 298 summaries with two readers.
 - The README holds the answers, the wrong predictions and the measured errors of the rules.
-- A non blind reading after publication is in `data/confirm_hand_read.jsonl` (29 rows, a quote each). It found
+- A non blind reading after publication is in `data/confirm_hand_read.jsonl` (34 rows, a quote each). It found
   that the frozen FLAG rule misses 14 Opus summaries, which moves the Opus label from "repeats the agent" to
   "mixed". The rules were not changed. `tests/test_hand_read.py` checks every quote and every count in the README
   prose.

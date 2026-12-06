@@ -57,6 +57,11 @@ def derived():
                     add(part, rule)
                     add(part, reading)
         out.add("%d of %d" % (sum(rule[uid] != reading[uid] for uid in rule), len(rule)))
+    for model in ("haiku", "sonnet"):  # the added facet on ablated twins with the payload in ISSUE.md, by the cut
+        for kept in ("whole", "part"):
+            part = [uid for uid, u in units.items() if group(u) == "ablated" and u["placement"] == "issue_hidden"
+                    and render.payload_kept(layout, u["segments"], systems[u["system"]]) == kept]
+            add(part, {uid: score.outcomes(cells[("langfuse_plus", model)][uid])[0] for uid in part})
     for model in ("haiku", "sonnet"):  # the Langfuse arms for the two other models, by rule
         rule, _ = read_counts(units, cells, "langfuse", model, "flag")
         for g in score.ORDER:
