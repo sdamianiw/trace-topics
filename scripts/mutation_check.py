@@ -62,7 +62,7 @@ for path, old, new, name in M:
     d = tempfile.mkdtemp(prefix="mut_")
     for sub in ("tt", "tests", "prompts", "scripts", "data", "docs"):
         shutil.copytree(os.path.join(SRC, sub), os.path.join(d, sub))
-    for f in ("CLAUDE.md", "LICENSE"):
+    for f in ("CLAUDE.md", "LICENSE", "README.md"):
         if os.path.exists(os.path.join(SRC, f)): shutil.copy(os.path.join(SRC, f), d)
     p = os.path.join(d, path); s = open(p).read()
     if old is None:  # holm
