@@ -12,10 +12,12 @@ README = os.path.join(score.ROOT, "README.md")
 
 class Readme(unittest.TestCase):
     def test_the_generated_block_is_what_the_data_gives(self):
-        with open(README, encoding="utf-8") as f:
-            args, block = report.stored(f.read())
-        a = args.split()
-        self.assertEqual(block, report.build(a[0], partial="--partial" in a))
+        for path, split in ((README, "confirm"), (os.path.join(score.ROOT, "docs", "TUNE.md"), "tune")):
+            with open(path, encoding="utf-8") as f:
+                args, block = report.stored(f.read())
+            a = args.split()
+            self.assertEqual(a[0], split, path)
+            self.assertEqual(block, report.build(a[0], partial="--partial" in a), path)
 
     def test_write_replaces_the_block_and_nothing_else(self):
         d = tempfile.mkdtemp()
