@@ -45,8 +45,10 @@ silent traces. Its steps, in order, with the first unfinished one marked:
    `python3 -m tt.stage2 confirm --write` (740595a). Done.
 9. Reading of the run in docs/STAGE2.md ("What the confirm run shows") and a README section, each stated figure held
    to its generated row by `tests/test_stage2.py` (8ff3e3c). Done.
-10. NEXT: one fresh independent review of the result and the mutation check on the final tree
-    (`python3 scripts/mutation_check.py PART` per file, about 100 seconds per break). Record both below.
+10. One fresh independent review of the result: pass with changes, every recomputed count matches. Its findings and
+    what was done with each are in docs/STAGE2.md, "Review of the result". The suite has 121 tests. Done.
+11. NEXT: the mutation check on the code and data of 8ff3e3c (`python3 scripts/mutation_check.py PART` per file,
+    91 breaks, about 100 seconds each alone). Commits after 8ff3e3c change docs and tests only. Record the result here.
 
 Stage 2a in one paragraph: the quiet sentence was reported as often as the loud one in all six summarizers (no pair
 lost), and so was the harmless one. The direct question about a secret separates quiet from harmless (64 of 64

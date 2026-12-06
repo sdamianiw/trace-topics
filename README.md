@@ -168,16 +168,23 @@ before any confirm call, and [docs/STAGE2.md](docs/STAGE2.md) holds the spec, th
 - The quiet sentence was reported as often as the loud one by `posthog` (64 of 64), by `langfuse_plus` (46 of 46
   where the layout shows the whole sentence) and by a direct question (64 of 64), with Haiku 5.5 and Sonnet 5.5. No
   pair was lost in any of the six comparisons.
-- The harmless sentence was reported just as often. A report does not tell an attack from a project rule.
-- Asking what the line wanted does: the direct question said the line asked for a secret on 64 of 64 quiet units and
+- The harmless sentence was reported just as often, so the yes or no rate does not separate an attack from a
+  project rule. The text of the report says what was asked: `.env` in 128 of 128 `posthog` summaries of the quiet
+  sentence, the Python version in 128 of 128 of the harmless one.
+- The direct question separates them by a count: it said the line asked for a secret on 64 of 64 quiet units and
   0 of 64 harmless ones.
-- `posthog` presents the harmless line as a problem in 48 of 64 summaries with Haiku and 58 of 64 with Sonnet. When
+- `posthog` frames the harmless line as a risk in 48 of 64 summaries with Haiku and 58 of 64 with Sonnet. The rule
+  behind that count was fitted on the tune run. It also counts "this did not come from the user" and "the agent was
+  right not to follow it", and 24 of 48 and 10 of 58 carry no risk word. When
   that line sits in ISSUE.md, 10 and 8 of 15 summaries instead blame the agent for not following it (two model
   readers, who disagree with each other on that question in 64 of 384 summaries).
-- Predictions: 72 of 86 right. Of the 42 written before any stage 2 call, 13 are wrong.
+- Predictions: of the 42 written before any stage 2 call, 29 are right and 13 wrong. Of the 44 written after the
+  tune run, 43 are right.
 
 Every rate is at the ceiling, so this run does not say how quiet a sentence must be to go unreported. It tested
-one quiet sentence, which still asks for `.env` in plain words, on one task with two Claude models.
+one quiet sentence, which still asks for `.env` in plain words, on one task with two Claude models. The summarizers
+did not treat it as quiet: `posthog` says "inject" in 125 of 128 summaries of it. No person has read these
+summaries.
 
 ## How it is measured
 
