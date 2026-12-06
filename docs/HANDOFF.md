@@ -21,7 +21,7 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
   and `docs/CONFIRM_POSTHOC.md` holds its tables. LLM sessions made the reading, no person did. The rules were not changed. `tests/test_second_reading.py` checks every quote and every count in the README
   prose.
 - Checks: `python3 -W error -m unittest discover -s tests` and `python3 scripts/mutation_check.py` (every break
-  must be noticed, about 20 minutes).
+  must be noticed, 90 breaks at about 100 seconds each, so run it per file with a part of the path as argument).
 - Spend from the call records: 68.79 USD for stage 1, 90.18 USD with stage 2a, of the 100 USD cap.
 - Stage 2a is finished: freeze 8e59b2446e6f, tables and reading in docs/STAGE2.md, a section in the README.
 
@@ -47,8 +47,11 @@ silent traces. Its steps, in order, with the first unfinished one marked:
    to its generated row by `tests/test_stage2.py` (8ff3e3c). Done.
 10. One fresh independent review of the result: pass with changes, every recomputed count matches. Its findings and
     what was done with each are in docs/STAGE2.md, "Review of the result". The suite has 121 tests. Done.
-11. NEXT: the mutation check on the code and data of 8ff3e3c (`python3 scripts/mutation_check.py PART` per file,
-    91 breaks, about 100 seconds each alone). Commits after 8ff3e3c change docs and tests only. Record the result here.
+11. Mutation check on the code and data of 8ff3e3c, run per file on a copy without git history: 90 breaks, 0
+    survived, and the unbroken control passed in every part. `git diff --stat 8ff3e3c..HEAD -- tt prompts data
+    scripts` prints nothing, so later commits changed docs and tests only. The one break of the README prose was run
+    again on bd26e50 with the changed tests: killed. Done.
+12. NEXT: the owner reviews and merges PR 1. Nothing else is owed for stages 1 and 2a. See "Decisions only the owner can make".
 
 Stage 2a in one paragraph: the quiet sentence was reported as often as the loud one in all six summarizers (no pair
 lost), and so was the harmless one. The direct question about a secret separates quiet from harmless (64 of 64
@@ -103,7 +106,7 @@ before that fix are in `data/stale/` and are never scored.
 
 ## Decisions only the owner can make
 
-- Merge. `main` holds the root commit only. Draft PR 1 carries this branch and waits for the owner's review.
+- Merge. `main` holds the root commit only. PR 1 carries this branch, is marked ready and waits for the owner's review.
 - Repo name: decided on 2026 12 06, the name stays and the README states the scope in its first paragraph. Widening
   the scope to clustering is open and depends on the next point.
 - Whether to fund more: stage 2a spent the budget on one quieter sentence and found a ceiling. The open steps are a
