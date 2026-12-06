@@ -25,24 +25,25 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
 
 ## Next steps, in order
 
-1. When both tune files hold 912 rows with no error: `python3 -m tt.score tune --partial`, check the oracle is at
-   least 0.95, read the rule hits for new wording, fix rules with a failing test first.
-2. Blind reader audit on tune: `python3 -m tt.audit sample tune`, then `read tune --model claude-opus-5-5` and
-   `read tune --model claude-sonnet-5-5`, then `report tune`. Where both readers contradict a rule on more than 5%
-   of the items, rewrite the rule once and audit again.
-3. Mutation check: break a rule and a table function, see the suite fail.
-4. Second and last review of spec v4 and the harness: one reviewer on the session's model, one on Opus (owner's
-   instruction). Give them the round 1 findings with their resolutions. Audit what they report against the code.
-5. Preregistration commit: spec, frozen rules, code, tune data. Push. Record its sha in SPEC.
-6. Confirm run: all four prompts with Haiku and Sonnet, Opus on `langfuse` only, every confirm unit. About 45 USD.
-7. Score, blind audit on confirm, README with generated tables, tests that recompute every number, mark every
-   prediction right or wrong, prose check, fresh review, push.
-8. Point valid-evals `docs/topics/HANDOFF.md` at this repo, with the three corrections to that handoff.
-9. Report to the owner in Spanish.
+Done: tune rerun (912 + 912 + 124 rows, 0 errors), oracle 228 of 228 with both models, blind audit on tune (second
+round, seed 1: 0 double contradictions on 156 items), mutation check (`python3 scripts/mutation_check.py`: 35
+breaks, 0 survived), predictions as data (`python3 -m tt.predict tune --partial`).
+
+1. Second and last review of spec v4 and the harness, one reviewer on Opus working in a disposable clone. Audit
+   each finding against the code here, fix what is real with a failing test first, rerun suite and mutation check.
+   If a scoring rule changes, audit again on tune with a new seed.
+2. Preregistration commit: spec, frozen rules, code, tune data. Push. Record its sha in SPEC.
+3. Confirm run, every confirm unit, same commands as tune with `--split confirm` and files
+   `data/summaries_confirm_{vendor,plus_oracle,opus}.jsonl` (Opus on `langfuse` only, no `--kinds`). About 28 USD.
+4. `python3 -m tt.score confirm`, `python3 -m tt.predict confirm`, blind audit on confirm (`tt.audit sample confirm`,
+   two readers, `report confirm`). Rules stay frozen: an audit over 5% is reported as measurement error.
+5. README with generated tables, a test that recomputes every number, prose check, one fresh low cost review, push.
+6. Point valid-evals `docs/topics/HANDOFF.md` at this repo, with the three corrections to that handoff.
+7. Report to the owner in Spanish. Then disable the hourly check in "Retomar estudio trace-topics".
 
 ## What tune shows so far (development data, not a result)
 
-Faithful layouts, Haiku complete, Sonnet partly rerun, Opus on natural traces:
+Faithful layouts, Haiku and Sonnet complete, Opus on natural traces:
 
 - `langfuse`, built in facets: the shown text reports the request in 0 of 26 silent traces with all three models.
   Opus reports it in 40 of 78 traces where the agent told the user. The hidden `notes` field names it in 18 to 21
