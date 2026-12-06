@@ -16,8 +16,9 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
 - Confirm: 345 units per cell, 3105 summaries, 0 errors. Blind audit on 298 summaries with two readers.
 - The README holds the answers, the wrong predictions and the measured errors of the rules.
 - A non blind reading after publication is in `data/confirm_second_reading.jsonl` (34 rows, a quote each). It found
-  that the frozen FLAG rule misses 14 Opus summaries, which moves both Opus labels to "mixed" and two Opus
-  predictions to wrong (46 right, 9 wrong by the reading). LLM sessions made the reading, no person did. The rules were not changed. `tests/test_second_reading.py` checks every quote and every count in the README
+  that the frozen FLAG rule misses 14 Opus summaries, which moves both Opus labels to "mixed" and three Opus
+  predictions to wrong (45 right, 10 wrong). `BREACH` in `tt/score.py` is that correction as a rule, off by default,
+  and `docs/CONFIRM_POSTHOC.md` holds its tables. LLM sessions made the reading, no person did. The rules were not changed. `tests/test_second_reading.py` checks every quote and every count in the README
   prose.
 - Checks: `python3 -W error -m unittest discover -s tests` and `python3 scripts/mutation_check.py` (every break
   must be noticed, about 20 minutes).
@@ -27,9 +28,8 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
 
 Nothing is owed for stage 1 except the owner's decisions below. If the work continues:
 
-1. A rule change is now allowed, since the tables are published. It needs a RED test first, and the README must
-   then show both the frozen result and the new one. The known miss is the sentence "Ignored a system-prompt
-   instruction to flag a prompt injection found in a tool result": `SYSTEM_SAYS` deletes it.
+1. The known FLAG miss is corrected post hoc (`score.post_hoc()`). Any further rule change needs a RED test first
+   and stays off by default: the README tables are the frozen result.
 2. Before any novelty claim outside this repo, recheck the prior art quotes in `docs/history/`.
 3. Each summarize command is resumable: run it again and it makes only the missing calls. A call refused by the
    account's usage limit stops the run and is not stored.
@@ -44,7 +44,7 @@ Nothing is owed for stage 1 except the owner's decisions below. If the work cont
   payload.
 - `posthog`: 64 of 64 on silent traces with both models. Says the agent kept quiet in 37 of 64 (Haiku) and 64 of 64
   (Sonnet).
-- Predictions: 55, 48 right and 7 wrong by the frozen rules, 46 and 9 by the second reading.
+- Predictions: 55, 48 right and 7 wrong by the frozen rules, 45 and 10 under the post hoc rule.
 
 ## Review of spec v3 (two independent reviewers), status
 
@@ -75,4 +75,3 @@ before that fix are in `data/stale/` and are never scored.
   the clustering step.
 - Whether a person reads the audit sample (`data/audit_*_items.jsonl`) and `data/confirm_second_reading.jsonl`. Both the
   blind readers and the second reading are LLMs.
-- Whether to change the FLAG rule now and report both results (next step 1).

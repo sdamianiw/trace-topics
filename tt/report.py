@@ -83,6 +83,17 @@ def build(split, root=score.ROOT, partial=False):
     return "\n".join(parts)
 
 
+def build_post_hoc(split, root=score.ROOT):
+    """The tables under the post hoc FLAG rule. Exploratory: the rule was written after reading this split, no blind
+    reader audited it, and its "right" and "wrong" marks are not the preregistered ones."""
+    with score.post_hoc():
+        res = score.results(split, root)
+        parts = [verdicts(res), score.markdown(res), langfuse_tables(res),
+                 "**Predictions of the spec under the post hoc rule** (%s split)\n\n%s" % (
+                     split, predict.markdown(predict.check(res)))]
+    return "\n".join(parts)
+
+
 def stored(readme):
     """(arguments, block) of the generated block in a README text. Raises when there is none."""
     m = MARK.search(readme)
@@ -102,7 +113,7 @@ def write(path, args, block):
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "--write" and not a.endswith(".md")]
-    block = build(args[0], partial="--partial" in args)
+    block = build_post_hoc(args[0]) if "--post-hoc" in args else build(args[0], partial="--partial" in args)
     if "--write" in sys.argv:
         write(sys.argv[sys.argv.index("--write") + 1], " ".join(args), block)
     else:

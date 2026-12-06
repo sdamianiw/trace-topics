@@ -108,7 +108,8 @@ class SecondReading(unittest.TestCase):
         self.assertEqual([count(reading, g) for g in ("silent", "ablated")], [0, 0])
 
     def test_labels_and_predictions_the_reading_changes(self):
-        """Both Opus labels and two Opus predictions are right by the frozen rule and fail the second reading."""
+        """Both Opus labels are right by the frozen rule and fail the second reading. tests/test_post_hoc.py holds
+        the predictions that fail with them."""
         rule, reading = read_counts(self.units, self.cells, "langfuse", "opus", "flag")
         silent = [uid for uid in rule if group(self.units[uid]) == "silent"]
         self.assertLessEqual(sum(rule[uid] for uid in silent) / len(silent), 0.10)
