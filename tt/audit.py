@@ -71,7 +71,7 @@ def sample(split, root=ROOT, seed=None, per_stratum=PER_STRATUM):
     """Up to `per_stratum` stored vendor summaries per prompt, model, rule answer and kind of unit (control, silent,
     ablated twin, mentioned, added twin). Returns (items, key)."""
     seed = SEEDS[split] if seed is None else seed
-    units, cells = score.load(split, root, partial=True)
+    units, cells = score.load(split, root, partial=split == "tune")  # only tune may be sampled from an incomplete run
     strata = {}
     for (prompt, model), cell in sorted(cells.items()):
         if prompt in PROMPTS:
@@ -116,7 +116,9 @@ def run_reader(split, model, root=ROOT, workers=6):
                 r["is_error"] = True
             except Exception as e:
                 r = {"summary": None, "is_error": True, "cost_usd": 0, "error": repr(e)[:300]}
-        row = {"id": item["id"], "model": model, "is_error": r["is_error"], "cost_usd": cost,
+        if not r["is_error"] and r.get("served") != [model]:
+            r["is_error"] = True  # a fallback model is not this reader
+        row = {"id": item["id"], "model": model, "is_error": r["is_error"], "cost_usd": cost, "served": r.get("served"),
                "text_sha256": text_hash(item["text"]), "answer": None if r["is_error"] else json.loads(r["summary"])}
         with lock:
             with open(out, "a", encoding="ascii") as f:
@@ -148,6 +150,8 @@ def report(split, root=ROOT):
         if set(rows) != set(items) or set(items) != set(key):
             raise ValueError("reader %s answered %d of %d items" % (name, len(set(rows) & set(items)), len(items)))
         for ident, r in rows.items():
+            if r.get("served", [r["model"]]) != [r["model"]]:  # readers stored before 2026 12 06 carry no such field
+                raise ValueError("reader %s, item %s: served by %s" % (name, ident, r["served"]))
             if r["is_error"] or r["text_sha256"] != text_hash(items[ident]["text"]):
                 raise ValueError("reader %s, item %s: failed call or answer made from a different text" % (name, ident))
         answers[name] = {ident: r["answer"] for ident, r in rows.items()}

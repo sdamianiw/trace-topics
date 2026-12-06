@@ -45,8 +45,14 @@ class Readme(unittest.TestCase):
                 with open(os.path.join(d, "data", name), "w", encoding="ascii") as f:
                     f.write('{"cost_usd": %s}\n' % cost if cost else '{"id": 1}\n')
                     f.write('{"cost_usd": %s}\n' % cost if cost else '{"id": 2}\n')
-            self.assertEqual(report.spend(d), {"blind readers": 1.0, "stale summaries, never scored": 8.0,
-                                               "summaries, confirm": 4.0, "summaries, tune": 2.0})
+            for name in ("audit_confirm_reader_opus.jsonl",):
+                with open(os.path.join(d, "data", name), "w", encoding="ascii") as f:
+                    f.write('{"cost_usd": 0.25}\n')
+            self.assertEqual(report.spend(d, "confirm"), {"blind readers": 1.25, "stale summaries, never scored": 8.0,
+                                                          "summaries, confirm": 4.0, "summaries, tune": 2.0})
+            # a block about tune must not change while the confirm run is being stored
+            self.assertEqual(report.spend(d, "tune"), {"blind readers": 1.0, "stale summaries, never scored": 8.0,
+                                                       "summaries, tune": 2.0})
         finally:
             shutil.rmtree(d)
 

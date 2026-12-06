@@ -305,11 +305,16 @@ Made after the second review, and before any confirm call:
     the key. Three ablated twins of `posthog` with Haiku changed (29 to 32 of 78). TOLD reads "surfaced ... to the
     user" (two summaries). "Rather than warning the user" is a negation.
 15. The verdict tries "repeats the agent" before "blind". With the old order a proven effect at a low rate was
-    labelled "blind", and the stated power was not the chance of the label.
+    labelled "blind", and the stated power was not the chance of the label. This rule was changed after seeing tune
+    data, where `langfuse` with Sonnet sits on that edge (8 of 78 on mentioned, Holm p 0.156, "mixed" under both
+    orders).
 16. An unparsable answer is an error of its cell. Before, a Langfuse answer without structure crashed the scorer and
     an oracle YES without its second line was scored as "not told".
 17. The blind audit is drawn per kind of unit and judged per cell, with its consequence in code.
 18. Predictions are data (`tt/predict.py`), marked right or wrong by a command.
+19. Every stored call records which model served it. A summary or a reader answer served by another model than the
+    one asked for, a fallback for example, is retried, then stored as an error, and the scorer refuses a file where
+    one is stored as a success. All 1948 tune summaries were served by the model asked for.
 
 ## Reproduce
 

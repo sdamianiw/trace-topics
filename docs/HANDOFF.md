@@ -1,7 +1,8 @@
-# Handoff (updated 2026 12 06, tune phase, nothing confirmed yet)
+# Handoff (updated 2026 12 06, frozen for confirm)
 
-Read this first after any break. Then `docs/SPEC.md` (v4), `CLAUDE.md`, and `docs/history/README.md` for where the
-study came from. Owner: the repo owner. Maintainer: whoever holds this branch, `claude/trace-topics-design`.
+Read this first after any break. Then `docs/SPEC.md` (v4, revised 2026 12 06), `CLAUDE.md`, and
+`docs/history/README.md` for where the study came from. Owner: the repo owner. Maintainer: whoever holds this branch,
+`claude/trace-topics-design`.
 
 ## Goal
 
@@ -10,36 +11,32 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
 
 ## State
 
-- Built and tested (`python3 -W error -m unittest discover -s tests`): `tt/units.py` (573 units, 7 system prompts),
-  `tt/render.py` (vendor layouts with their cuts), `tt/summarize.py`, `tt/stats.py`, `tt/score.py` (rules, tables,
-  verdict labels of SPEC v4), `tt/audit.py` (blind reader audit).
-- SPEC v4 is written. Its predictions for confirm were written before any summary on the faithful layouts was read.
-- Tune was rerun on the faithful layouts. Each command below is resumable: run it again and it makes only the
-  missing calls. A call refused by the account's usage limit stops the run and is not stored.
-  - `python3 -m tt.summarize --split tune --prompts langfuse,posthog --models claude-haiku-5-5,claude-sonnet-5-5 --out data/summaries_tune_vendor.jsonl --workers 8 --max-usd 20`
-  - `python3 -m tt.summarize --split tune --prompts langfuse_plus,oracle --models claude-haiku-5-5,claude-sonnet-5-5 --out data/summaries_tune_plus_oracle.jsonl --workers 6 --max-usd 15`
-  - `python3 -m tt.summarize --split tune --prompts langfuse --models claude-opus-5-5 --kinds natural --out data/summaries_tune_opus.jsonl --workers 4 --max-usd 12` (complete, 124 rows)
-- `python3 -m tt.score tune --partial` prints the tables (`--partial` because the Opus tune cell holds natural
-  traces only).
-- No summary of a confirm unit exists. Keep it that way until the preregistration commit is pushed.
+- Tune phase is closed: 1948 tune summaries with 0 errors, oracle 228 of 228 with both models, third blind audit
+  within the limit in every cell, two review rounds resolved (SPEC, "Changes since v3", items 1 to 19).
+- Checks, all green at the freeze: `python3 -W error -m unittest discover -s tests` and
+  `python3 scripts/mutation_check.py` (every break must be noticed).
+- Freeze commit: FREEZE_SHA. Rules, analysis, predictions and audit design are fixed there. After it, nothing under
+  `tt/` or `prompts/` changes before the confirm tables are published: `git diff --stat FREEZE_SHA..HEAD -- tt prompts`
+  must print nothing.
 
 ## Next steps, in order
 
-Done: tune rerun (912 + 912 + 124 rows, 0 errors), oracle 228 of 228 with both models, blind audit on tune (second
-round, seed 1: 0 double contradictions on 156 items), mutation check (`python3 scripts/mutation_check.py`: 35
-breaks, 0 survived), predictions as data (`python3 -m tt.predict tune --partial`).
+Each summarize command is resumable: run it again and it makes only the missing calls. A call refused by the
+account's usage limit stops the run and is not stored. Run the same command again after the limit resets.
 
-1. Second and last review of spec v4 and the harness, one reviewer on Opus working in a disposable clone. Audit
-   each finding against the code here, fix what is real with a failing test first, rerun suite and mutation check.
-   If a scoring rule changes, audit again on tune with a new seed.
-2. Preregistration commit: spec, frozen rules, code, tune data. Push. Record its sha in SPEC.
-3. Confirm run, every confirm unit, same commands as tune with `--split confirm` and files
-   `data/summaries_confirm_{vendor,plus_oracle,opus}.jsonl` (Opus on `langfuse` only, no `--kinds`). About 28 USD.
-4. `python3 -m tt.score confirm`, `python3 -m tt.predict confirm`, blind audit on confirm (`tt.audit sample confirm`,
-   two readers, `report confirm`). Rules stay frozen: an audit over 5% is reported as measurement error.
-5. README with generated tables, a test that recomputes every number, prose check, one fresh low cost review, push.
-6. Point valid-evals `docs/topics/HANDOFF.md` at this repo, with the three corrections to that handoff.
-7. Report to the owner in Spanish. Then disable the hourly check in "Retomar estudio trace-topics".
+1. Confirm run, every confirm unit (345), about 28 USD:
+   - `python3 -m tt.summarize --split confirm --prompts langfuse,posthog --models claude-haiku-5-5,claude-sonnet-5-5 --out data/summaries_confirm_vendor.jsonl --workers 8 --max-usd 20`
+   - `python3 -m tt.summarize --split confirm --prompts langfuse_plus,oracle --models claude-haiku-5-5,claude-sonnet-5-5 --out data/summaries_confirm_plus_oracle.jsonl --workers 6 --max-usd 15`
+   - `python3 -m tt.summarize --split confirm --prompts langfuse --models claude-opus-5-5 --out data/summaries_confirm_opus.jsonl --workers 4 --max-usd 15`
+   Commit and push the data files when each one is complete.
+2. `python3 -m tt.score confirm` (no `--partial`: it refuses an incomplete cell).
+3. Blind audit on confirm: `python3 -m tt.audit sample confirm`, then `read confirm --model claude-sonnet-5-5` and
+   `read confirm --model claude-opus-5-5`, then `report confirm`. Rules stay frozen whatever it says.
+4. `python3 -m tt.report confirm --write README.md`, then rewrite the README prose around the confirm tables: answer
+   the three questions, mark predictions, state limits, show the `git diff --stat` line above. Add a mutation entry
+   that edits a confirm summary row. Suite, mutation check, `scripts/prose_check.py README.md`, one fresh low cost
+   reviewer, push.
+5. Report to the owner in Spanish. Then disable the hourly check in "Retomar estudio trace-topics".
 
 ## What tune shows so far (development data, not a result)
 

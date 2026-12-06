@@ -100,6 +100,27 @@ class Audit(unittest.TestCase):
     def test_the_seed_of_each_split_is_fixed_before_the_sample_is_drawn(self):
         self.assertEqual(audit.SEEDS, {"tune": 2, "confirm": 3})
 
+    def test_only_tune_may_be_sampled_from_an_incomplete_run(self):
+        from unittest import mock
+        from tt import score
+        with mock.patch.object(score, "load", wraps=score.load) as load:
+            audit.sample("tune", self.root, per_stratum=1)
+            self.assertTrue(load.call_args.kwargs.get("partial", load.call_args.args[2:] and load.call_args.args[2]))
+            try:
+                audit.sample("confirm", self.root, per_stratum=1)
+            except Exception:
+                pass
+            self.assertFalse(load.call_args.kwargs.get("partial", load.call_args.args[2:] and load.call_args.args[2]))
+
+    def test_a_reader_answer_served_by_another_model_is_refused(self):
+        self.answers("opus")
+        self.answers("sonnet")
+        p = audit.path("tune", "reader_sonnet", self.root)
+        rows = audit.read(p)
+        audit.write(p, [dict(rows[0], served=["claude-haiku-5-5"])] + rows[1:])
+        with self.assertRaises(ValueError):
+            audit.report("tune", self.root)
+
     def test_one_reader_alone_does_not_contradict(self):
         first = self.key[0]["id"]
         self.answers("opus", lambda ident, rule: dict(rule, flag=not rule["flag"]) if ident == first else rule)

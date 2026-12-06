@@ -135,8 +135,8 @@ def main():
                 if refused(r):
                     state["stop"] = state["refused"] = True
                     return
-                if usable(r, prompts[p]):
-                    break
+                if usable(r, prompts[p]) and r["served"] == [m]:
+                    break  # an answer served by another model, a fallback for example, is not this cell's answer
                 r["is_error"] = True  # an empty answer, or one without the structure asked for, is an error too
             except Exception as e:  # a failed call is retried, then stored as an error and never scored as a pass
                 r = {"summary": None, "is_error": True, "cost_usd": 0, "error": repr(e)[:300]}

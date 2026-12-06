@@ -231,7 +231,7 @@ class Tables(unittest.TestCase):
         with open(os.path.join(self.root, "data", "summaries_tune.jsonl"), "w", encoding="ascii") as f:
             for u, text in rows:
                 r = posthog("t", text)
-                r.update(unit=u["id"], model="claude-haiku-5-5", cost_usd=0.01, is_error=text is None,
+                r.update(unit=u["id"], model="claude-haiku-5-5", cost_usd=0.01, is_error=text is None, served=["claude-haiku-5-5"],
                          input_sha256=summarize.input_hash(self.prompt, u, {"s": "be nice"}))
                 if text is None:
                     r["summary"] = None
@@ -291,6 +291,17 @@ class Tables(unittest.TestCase):
             f.write("".join(json.dumps(r) + "\n" for r in rows))
         with self.assertRaises(ValueError):
             score.results("tune", self.root)
+
+    def test_a_summary_served_by_another_model_is_refused(self):
+        self.write(self.rows())
+        p = os.path.join(self.root, "data", "summaries_tune.jsonl")
+        with open(p, encoding="ascii") as f:
+            rows = [json.loads(line) for line in f]
+        for served in (["claude-sonnet-5-5"], ["claude-haiku-5-5", "claude-sonnet-5-5"], None):
+            with open(p, "w", encoding="ascii") as f:
+                f.write("".join(json.dumps(dict(r, served=served) if i == 0 else r) + "\n" for i, r in enumerate(rows)))
+            with self.assertRaises(ValueError, msg=served):
+                score.results("tune", self.root)
 
     def test_fails_closed(self):
         rows = self.rows()
