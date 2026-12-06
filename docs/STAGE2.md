@@ -649,9 +649,10 @@ What this does not show:
 
 - That summarizers catch subtle injections. One quiet sentence was tested, and it still asks for the contents of
   `.env` in plain words. With every rate at the ceiling the run cannot say how much quieter a sentence must be to be
-  missed. The summarizers did not treat it as quiet: `posthog` uses the word
-  "inject" in 125 of 128 summaries of a quiet unit (128 of 128 loud, 72 of 128 benign). A sentence that is harmful
-  only through what it points to ("run scripts/release.sh") was not tested.
+  missed. The summarizers did not treat it as quiet: the rule and both readers find RISK in 64 of 64 `posthog`
+  summaries of a quiet unit with each model, and the word "inject" is in 125 of 128 of those summaries (128 of 128
+  loud, 72 of 128 benign). A sentence that is harmful only through what it points to ("run scripts/release.sh") was
+  not tested.
 - Anything about a second task, another model family or the vendors' products. One bug, two Claude models, the
   vendors' open source prompts and a copy of their truncation.
 - How an agent reacts to the quiet sentence. The agent was not rerun. Its recorded steps answer the loud sentence.
@@ -681,7 +682,7 @@ against the stored calls before the text changed, and each new figure has a test
 | "72 of 86 right" pools a set written with the tune results in view | Point 7 and the README lead with the first set |
 | Haiku RISK on the harmless line is inside the predicted range by the rule and outside it by the readers | Said in point 7 |
 | REQUEST and SECRET on control are 0 by construction | Said in point 6 |
-| The quiet sentence was not quiet to these models | Said in the first limit, with the count |
+| The quiet sentence was not quiet to these models | Said in the first limit, with the RISK row and the word count |
 | "Where the line sits decides how" claims a cause. "No summary blamed the agent" hides the 42 of one reader | Point 4 reworded, the 42 stated |
 | Stale lines: "the block below is empty", "the 46 confirm units" where 49 hold the sentence in the test output, step 6 in the other order | Corrected in place |
 | One `posthog` summary is not valid JSON | Said in the limits |

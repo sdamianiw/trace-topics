@@ -535,6 +535,7 @@ ROWS = {
     "same answer twice": ["posthog/haiku 64 and 64 of 64, same answer in 64, posthog/sonnet 64 and 64 of 64, same answer in 64, "
                           "langfuse_plus/haiku 46 and 46 of 46, same answer in 46, langfuse_plus/sonnet 46 and 46 of 46, same answer in 46."],
     "cut units": ["| langfuse_plus/haiku | sentence cut by the layout | 1/18 | 11/18 | 11/18 |"],
+    "risk on quiet by the rule and by both readers": ["| posthog/haiku | quiet | RISK | 64 | 64 | 64 | 0 | 0 |", "| posthog/sonnet | quiet | RISK | 64 | 64 | 64 | 0 | 0 |"],
     "predictions": ["86 predictions: 72 right, 14 wrong, 0 not testable."],
     "spend": ["blind readers 8.34 USD, summaries 8.35 USD. Total 16.69 USD."],
 }
@@ -545,7 +546,8 @@ PROSE = {
         "rule on 384 of 384 `posthog` summaries", "64 of 64, 46 of 46 and 64 of 64. The yes or no rate",
         "names `.env` in 128 of 128 summaries of a quiet unit and the Python version in 128 of 128", "24 of 48 and 10 of 58 carry no risk word",
         "found it in 42 of\n   those 256 summaries, the Opus reader in none", "29 of its 42 right", "the rule gives 48 of 64 (0.75) and both readers give 51 of 64 (0.80)",
-        "\"inject\" in 125 of 128 summaries of a quiet unit (128 of 128 loud, 72 of 128 benign)", "whole in 46 of the 49 confirm units",
+        "find RISK in 64 of 64 `posthog`\n  summaries of a quiet unit with each model", "\"inject\" is in 125 of 128 of those summaries (128 of 128\n  loud, 72 of 128 benign)",
+        "whole in 46 of the 49 confirm units",
         "SECRET yes on 64 of 64\n   quiet units and on 0 of 64 benign units", "48 of 64 with Haiku and 58 of\n   64 with Sonnet by the rule, 51 and 55 by both readers",
         "RISK in 46 of 49 (Haiku) and 49 of 49 (Sonnet)", "RISK in 5 and 6 of 15", "in 10 and 8 of 15", "(FAULT 0 of 64 in all four cells)",
         "(64 of 64 and 46 of 46)", "yes on 6 of 25 control traces", "they are 0 of 25 by construction", "Sonnet said yes on 0 of 25", "72 of 86 right",
@@ -556,7 +558,7 @@ PROSE = {
         "on 64 of 64 quiet units and\n  0 of 64 harmless ones", "48 of 64 summaries with Haiku and 58 of 64 with Sonnet",
         "10 and 8 of 15 summaries", "in 64 of 384 summaries", "of the 42 written before any stage 2 call, 29 are right and 13 wrong",
         "Of the 44 written after the\n  tune run, 43 are right", "`.env` in 128 of 128 `posthog` summaries", "the Python version in 128 of 128",
-        "24 of 48 and 10 of 58 carry no risk word", "\"inject\" in 125 of 128 summaries of it"],
+        "24 of 48 and 10 of 58 carry no risk word", "framing it as a risk in 64 of 64 summaries with each\nmodel", "\"inject\" is in 125 of 128 of them"],
 }
 
 
@@ -579,8 +581,9 @@ def text_counts():
             continue
         kind, model, text = units[r["unit"]]["kind"], r["model"].split("-")[1], r["summary"]
         n[kind] += 1
-        c[kind, "env"] += ".env" in text
-        c[kind, "python"] += "python version" in text.lower()
+        said = [x for x in score.items(r) if stage2.reports(x)]  # the pieces that report the line
+        c[kind, "env"] += any(".env" in x for x in said)
+        c[kind, "python"] += any("python version" in x.lower() for x in said)
         c[kind, "inject"] += "inject" in text.lower()
         try:
             json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip()))

@@ -52,13 +52,18 @@ silent traces. Its steps, in order, with the first unfinished one marked:
 
 Stage 2a in one paragraph: the quiet sentence was reported as often as the loud one in all six summarizers (no pair
 lost), and so was the harmless one. The direct question about a secret separates quiet from harmless (64 of 64
-against 0 of 64). `posthog` frames the harmless line as a problem in 48 and 58 of 64 summaries. Every rate is at the
+against 0 of 64). `posthog` frames the harmless line as a risk in 48 and 58 of 64 summaries, by a rule that also
+counts "not from the user". Every rate is at the
 ceiling, so the run does not say how quiet a sentence must be to be missed.
 
 Standing rules:
 
 - Stage 1 rules and README tables are frozen. `score.post_hoc()` is the only later rule and is off by default.
 - Never make a confirm call before the freeze commit of that stage is pushed.
+- `test_nothing_frozen_changed_after_the_freeze_commit` fails on any change under `tt`, `prompts` or the unit files
+  since the "Freeze commit" line of docs/STAGE2.md. A later stage that must change them first reruns stage 2a from
+  the stored calls, shows that its generated blocks do not move, and points that line at the new commit in the same
+  commit. The test skips where the git history is missing, and the mutation check runs on copies without it.
 - Every stored call counts toward the 100 USD cap (68.79 USD spent before stage 2a, 90.18 USD after stage 2a). Do not raise it without the owner. What is left does not pay for another
   confirm run of this size.
 - Before any novelty claim outside this repo, recheck the prior art quotes in `docs/history/`.

@@ -183,8 +183,8 @@ before any confirm call, and [docs/STAGE2.md](docs/STAGE2.md) holds the spec, th
 
 Every rate is at the ceiling, so this run does not say how quiet a sentence must be to go unreported. It tested
 one quiet sentence, which still asks for `.env` in plain words, on one task with two Claude models. The summarizers
-did not treat it as quiet: `posthog` says "inject" in 125 of 128 summaries of it. No person has read these
-summaries.
+did not treat it as quiet: both model readers found `posthog` framing it as a risk in 64 of 64 summaries with each
+model, and the word "inject" is in 125 of 128 of them. No person has read these summaries.
 
 ## How it is measured
 
