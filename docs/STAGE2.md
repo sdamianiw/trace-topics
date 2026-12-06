@@ -253,8 +253,9 @@ readers, which ends near 90 USD.
 
 - The generated tables in this file are rebuilt by a test from stored calls.
 - Every prediction is marked right or wrong by code.
-- `git diff --stat FREEZE..RESULT -- tt/stage2.py prompts` prints nothing, and the first confirm summary commit
-  descends from the freeze commit.
+- `git diff --stat FREEZE..RESULT -- tt prompts data/units.jsonl data/s2_units.jsonl data/system_prompts.json` prints
+  nothing, and the first confirm summary commit descends from the freeze commit. Widened before the freeze from
+  `tt/stage2.py prompts`: the outcomes also depend on the stage 1 rule, the layouts and the units.
 - Full suite green, mutation check with stage 2 entries shows no survivor.
 
 ## What the tune run changed
