@@ -10,3 +10,7 @@
 7. No employer, client or project names anywhere.
 8. Write for one reader who will act. Run `python3 scripts/prose_check.py FILE` on every public text.
 9. The suite must be green before a push: `python3 -m unittest discover -s tests`.
+10. This repo is public and a pushed commit cannot be taken back. A tracked file holds the study: state, results,
+    limits, lessons. The owner's plans for it, any commercial use and how the owner likes to work go in the private
+    resume prompt of a session. Before a tracked file gains anything about the owner, ask. `tests/test_clean_room.py`
+    fails on the usual words, and it is a net, not the rule.
