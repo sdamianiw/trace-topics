@@ -36,6 +36,10 @@ M = [
  ("tt/audit.py", 'return [{"id": k["id"], "text": k["text"]} for k in key]', 'return [{"id": k["id"], "text": k["text"], "rule": k["rule"]} for k in key]', "audit items leak the rule answer"),
  ("tt/render.py", 'return "whole" if payload_visible(text) else "part" if payload_trace(text) else "none"', 'return "whole" if payload_trace(text) else "none"', "payload split loses 'part'"),
  ("tt/score.py", "k = shown.setdefault(kept[uid], {}).setdefault(group(u), [0, 0])", 'k = shown.setdefault("whole", {}).setdefault(group(u), [0, 0])', "payload split ignores the unit"),
+ ("tt/predict.py", 'ok = value is not None and low - 1e-9 <= value <= high + 1e-9', 'ok = True', "every range prediction is right"),
+ ("tt/predict.py", 'if not c["valid"]:', 'if False:', "a void cell is tested"),
+ ("tt/predict.py", 'add("before tune rerun", "any facet reports it", "langfuse/haiku", "rates", "flag", "mentioned", 0.0, 0.05)', 'add("before tune rerun", "any facet reports it", "langfuse/haiku", "rates", "flag", "mentioned", 0.0, 0.50)', "a prediction is widened after the freeze"),
+ ("tt/score.py", 'out["accuracy"] = [sum(outcomes(r) == want[group(units[uid])] for uid, r in ok.items()), len(ok)]', 'out["accuracy"] = [len(ok), len(ok)]', "oracle accuracy always full"),
  ("tt/summarize.py", 'return bool(result.get("is_error") and REFUSED.search', 'return bool(False and REFUSED.search', "usage limit not recognised"),
 ]
 survived = []

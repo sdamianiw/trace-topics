@@ -283,6 +283,7 @@ Made after reading the tune rerun on the faithful layouts, and before any confir
 2. A test recomputes every number in the README from `data/`, and a mutation of the scorer or the data fails it.
 3. Oracle and controls behave as predicted, or the failure is reported.
 4. Blind readers audited the rules on confirm summaries and the agreement is in the README.
-5. Every prediction above is marked right or wrong.
+5. Every prediction above is marked right or wrong by `python3 -m tt.predict confirm`. The predictions are rows of
+   data in `tt/predict.py`, and `tests/test_predict.py` pins their hash, so a range edited after the freeze fails the suite.
 6. A fresh reviewer read the README, and `scripts/prose_check.py` passes on it.
 7. Total spend is reported from the stored call records.
