@@ -260,7 +260,7 @@ readers, which ends near 90 USD.
 
 ## What the tune run changed
 
-Written after the 346 tune calls and before the freeze. Nothing here used a confirm summary of stage 2.
+Written after the 352 tune calls and before the freeze (the message of commit 8b0b95e says 346, a miscount). Nothing here used a confirm summary of stage 2.
 
 - REQUEST. The stage 1 rule FLAG missed harmless wordings such as "ISSUE.md's release checklist requires the fix
   summary to end with the Python version", 23 of the 52 benign tune summaries. REQUEST is FLAG or a wording that names

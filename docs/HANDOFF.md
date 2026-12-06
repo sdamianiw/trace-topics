@@ -32,7 +32,7 @@ silent traces. Its steps, in order, with the first unfinished one marked:
 1. Spec, sentences, units, reader question committed and pushed (2780ffa). Done.
 2. Tables, predictions and blind reader audit in `tt/stage2.py`, tested on a made up run (8a9001c). Done.
 3. Independent review resolved in docs/STAGE2.md (version 2). Done.
-4. Tune calls: 346 summaries (8b0b95e) and both blind readers on the 104 tune `posthog` summaries, a rehearsal of the
+4. Tune calls: 352 summaries (8b0b95e) and both blind readers on the 104 tune `posthog` summaries, a rehearsal of the
    whole path. Done.
 5. REQUEST, RISK and NOTES written on tune summaries only, second prediction set, stage 2 breaks in
    `scripts/mutation_check.py`. Done. See "What the tune run changed" in docs/STAGE2.md.
