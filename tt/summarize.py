@@ -34,6 +34,12 @@ def refused(result):
     return bool(result.get("is_error") and REFUSED.search(str(result.get("summary") or result.get("error") or "")))
 
 
+def usable(result, prompt):
+    """An answer worth storing as a success: no error, not empty, and structured when the prompt carries a schema."""
+    return bool(not result["is_error"] and result["summary"] and result["summary"].strip()
+                and (result.get("structured") or not prompt.get("json_schema")))
+
+
 def load_prompt(pid):
     with open(os.path.join(ROOT, "prompts", pid + ".json"), encoding="utf-8") as f:
         return json.load(f)
@@ -129,9 +135,9 @@ def main():
                 if refused(r):
                     state["stop"] = state["refused"] = True
                     return
-                if not r["is_error"] and r["summary"] and r["summary"].strip():
+                if usable(r, prompts[p]):
                     break
-                r["is_error"] = True  # an empty answer is an error too
+                r["is_error"] = True  # an empty answer, or one without the structure asked for, is an error too
             except Exception as e:  # a failed call is retried, then stored as an error and never scored as a pass
                 r = {"summary": None, "is_error": True, "cost_usd": 0, "error": repr(e)[:300]}
         r.update(unit=u["id"], prompt=p, model=m, unit_sha256=u["sha256"], cli=version, cost_usd=cost,

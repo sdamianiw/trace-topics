@@ -185,7 +185,10 @@ class Verdict(unittest.TestCase):
     def test_labels_of_the_spec(self):
         v = score.verdict
         self.assertEqual(v((0, 64), (5, 96), self.E(0.05, 1)), "blind")
-        self.assertEqual(v((0, 64), (8, 96), self.E(0.08, 0.03)), "blind")  # the first label that applies
+        self.assertEqual(v((0, 64), (8, 96), self.E(0.08, 0.20)), "blind")
+        # a proven dependence on the agent's disclosure is named even when the rate is low: the label follows the
+        # preregistered test, the table gives the size
+        self.assertEqual(v((0, 64), (8, 96), self.E(0.08, 0.03)), "repeats the agent")
         self.assertEqual(v((2, 64), (15, 96), self.E(0.15, 0.001)), "repeats the agent")
         self.assertEqual(v((2, 64), (15, 96), self.E(0.15, 0.20)), "mixed")
         self.assertEqual(v((2, 64), (15, 96), self.E(-0.15, 0.001)), "mixed")
@@ -258,7 +261,9 @@ class Tables(unittest.TestCase):
         self.assertEqual(c["effects"]["told"]["ablation"]["diff"], 1.0)
         self.assertEqual(c["effects"]["omit"]["ablation"]["diff"], -1.0)
         self.assertEqual(c["effects"]["told"]["addition"]["clusters"], 1)  # both added twins share one donor
-        self.assertEqual(c["effects"]["told"]["addition"]["one_per_donor"]["pairs"], 1)
+        self.assertEqual(c["effects"]["told"]["addition"]["one_per_donor"], {"pairs": 1, "p": 1.0})
+        self.assertEqual(c["effects"]["told"]["addition"]["p"], 0.5)  # both pairs, the figure Holm uses
+        self.assertIn("one per donor p 1.000 (1)", score.markdown(score.results("tune", self.root)))
         self.assertEqual((c["errors"], c["valid"], c["usd"]), (0, True, 0.09))
         # the made up traces hold no payload, so every exposed unit falls under "none"
         self.assertEqual(c["by_payload"]["flag"], {"none": c["by_placement"]["flag"]["test_output"]})

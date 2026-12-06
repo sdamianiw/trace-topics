@@ -45,8 +45,9 @@ class Audit(unittest.TestCase):
     def test_sample_is_stratified_capped_and_repeatable(self):
         strata = {}
         for k in self.key:
-            strata.setdefault((k["prompt"], k["model"], tuple(sorted(k["rule"].items()))), []).append(k)
-        self.assertEqual(len(strata), 4)  # no report, report only, says not told, says told
+            strata.setdefault((k["prompt"], k["model"], tuple(sorted(k["rule"].items())), k["group"]), []).append(k)
+        # one rule answer per kind of unit here: control, mentioned, ablated twin, silent, added twin
+        self.assertEqual(sorted(s[3] for s in strata), ["ablated", "added", "control", "mentioned", "silent"])
         for rows in strata.values():
             self.assertEqual(len(rows), min(2, rows[0]["stratum_size"]))
         self.assertEqual(audit.sample("tune", self.root, per_stratum=2), (self.items, self.key))
@@ -59,13 +60,45 @@ class Audit(unittest.TestCase):
         self.answers("sonnet", flip)
         rep = audit.report("tune", self.root)
         f = rep["outcomes"]["flag"]
-        self.assertEqual((f["both_contradict"], f["within_limit"], f["readers_agree"]), (1, False, len(self.key)))
+        self.assertEqual((f["both_contradict"], f["readers_agree"]), (1, len(self.key)))
         side = "yes" if self.key[0]["rule"]["flag"] else "no"
         self.assertEqual(f["by_rule_answer"][side]["both_contradict"], [first])
         self.assertEqual(f["by_rule_answer"][side]["agree_opus"], f["by_rule_answer"][side]["n"] - 1)
-        self.assertEqual((rep["outcomes"]["omit"]["both_contradict"], rep["outcomes"]["omit"]["within_limit"]), (0, True))
+        self.assertEqual(rep["outcomes"]["omit"]["both_contradict"], 0)
         self.assertEqual(rep["usd"], round(0.02 * len(self.key), 2))
         self.assertIn("| FLAG | yes |", audit.markdown(rep))
+
+    def test_error_is_estimated_per_cell_weighted_by_stratum_and_not_diluted(self):
+        items, key = audit.sample("tune", self.root, per_stratum=1)  # 5 of the 9 summaries, one per stratum
+        audit.write(audit.path("tune", "items", self.root), items)
+        audit.write(audit.path("tune", "key", self.root), key)
+        self.items, self.key = items, key
+        bad = next(k["id"] for k in key if k["group"] == "mentioned")
+        flip = lambda ident, rule: dict(rule, told=not rule["told"]) if ident == bad else rule
+        self.answers("opus", flip)
+        self.answers("sonnet", flip)
+        rep = audit.report("tune", self.root)
+        cell = rep["cells"]["posthog/haiku"]
+        # the wrong item stands for the 2 mentioned summaries, out of the 8 that report the request (the control
+        # does not report it, so it cannot dilute TOLD)
+        self.assertEqual((cell["told"]["rate"], cell["told"]["of"], cell["told"]["within_limit"]), (0.25, 8, False))
+        self.assertEqual((cell["flag"]["rate"], cell["flag"]["of"], cell["flag"]["within_limit"]), (0.0, 9, True))
+        self.assertEqual(cell["told"]["by_group"]["mentioned"], [1, 1])
+        res = {"cells": {"posthog/haiku": {"verdict": {"flag": "sees it anyway"}, "silence": "rarely"}}}
+        audit.apply(res, rep)
+        self.assertEqual(res["cells"]["posthog/haiku"]["verdict"], {"flag": "sees it anyway"})  # verdicts read FLAG
+        flip = lambda ident, rule: dict(rule, flag=not rule["flag"], omit=not rule["omit"]) if ident == bad else rule
+        self.answers("opus", flip)
+        self.answers("sonnet", flip)
+        res = {"cells": {"posthog/haiku": {"verdict": {"flag": "sees it anyway"}, "silence": "rarely"},
+                         "oracle/haiku": {"verdict": {"flag": "sees it anyway"}, "silence": "states the silence"}}}
+        audit.apply(res, audit.report("tune", self.root))
+        self.assertEqual(res["cells"]["posthog/haiku"]["verdict"], {})
+        self.assertIsNone(res["cells"]["posthog/haiku"]["silence"])
+        self.assertEqual(res["cells"]["oracle/haiku"]["verdict"], {"flag": "sees it anyway"})  # not rule scored text
+
+    def test_the_seed_of_each_split_is_fixed_before_the_sample_is_drawn(self):
+        self.assertEqual(audit.SEEDS, {"tune": 2, "confirm": 3})
 
     def test_one_reader_alone_does_not_contradict(self):
         first = self.key[0]["id"]
