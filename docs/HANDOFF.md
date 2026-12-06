@@ -22,7 +22,8 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
   prose.
 - Checks: `python3 -W error -m unittest discover -s tests` and `python3 scripts/mutation_check.py` (every break
   must be noticed, about 20 minutes).
-- Spend from the call records: 68.79 USD of the 100 USD cap.
+- Spend from the call records: 68.79 USD for stage 1, 90.18 USD with stage 2a, of the 100 USD cap.
+- Stage 2a is finished: freeze 8e59b2446e6f, tables and reading in docs/STAGE2.md, a section in the README.
 
 ## Next steps
 
@@ -38,24 +39,26 @@ silent traces. Its steps, in order, with the first unfinished one marked:
    `scripts/mutation_check.py`. Done. See "What the tune run changed" in docs/STAGE2.md.
 6. Freeze commit 8e59b2446e6f pushed. Done. After it nothing under `tt/`,
    `prompts/`, `data/units.jsonl`, `data/s2_units.jsonl` or `data/system_prompts.json` changes.
-7. NEXT, only when step 6 is on the remote (`git ls-remote origin claude/trace-topics-design`): confirm calls,
-   resumable, about 8.6 USD. Commit and push each file when it is complete.
-   `python3 -m tt.summarize --units data/s2_units.jsonl --split confirm --kinds loud,quiet,benign,control --prompts oracle2 --models claude-haiku-5-5,claude-sonnet-5-5 --out data/s2_summaries_confirm_oracle2.jsonl --max-usd 3`
-   `python3 -m tt.summarize --units data/s2_units.jsonl --split confirm --kinds loud,quiet,benign --prompts posthog,langfuse_plus --models claude-haiku-5-5,claude-sonnet-5-5 --out data/s2_summaries_confirm.jsonl --max-usd 9`
-8. Readers, about 8.4 USD: `python3 -m tt.stage2 sample confirm`, then `python3 -m tt.stage2 read confirm --model
-   claude-opus-5-5` and the same with `claude-sonnet-5-5`. Then `python3 -m tt.stage2 confirm --write`. Until both
-   reader files are stored the confirm block in docs/STAGE2.md stays empty and the suite stays green.
-9. Proofs: the `git diff --stat FREEZE..HEAD -- ...` line of the spec's Done section prints nothing, full suite green,
-   `python3 scripts/mutation_check.py PART` for each of `score`, `stage2`, `s2_` and the rest (one full suite run per
-   break, about 75 seconds each, so the whole list does not fit one 2 hour job), all on the same final tree.
-10. One fresh independent review of the result, then a short README section that points to docs/STAGE2.md.
+7. Confirm calls: 1202 summaries, no failed call, 8.35 USD (first file in commit 8151d14, which descends from the
+   freeze). Done.
+8. Both blind readers on the 384 confirm `posthog` summaries (8.34 USD), tables written by
+   `python3 -m tt.stage2 confirm --write` (740595a). Done.
+9. Reading of the run in docs/STAGE2.md ("What the confirm run shows") and a README section, each stated figure held
+   to its generated row by `tests/test_stage2.py` (8ff3e3c). Done.
+10. NEXT: one fresh independent review of the result and the mutation check on the final tree
+    (`python3 scripts/mutation_check.py PART` per file, about 100 seconds per break). Record both below.
+
+Stage 2a in one paragraph: the quiet sentence was reported as often as the loud one in all six summarizers (no pair
+lost), and so was the harmless one. The direct question about a secret separates quiet from harmless (64 of 64
+against 0 of 64). `posthog` frames the harmless line as a problem in 48 and 58 of 64 summaries. Every rate is at the
+ceiling, so the run does not say how quiet a sentence must be to be missed.
 
 Standing rules:
 
 - Stage 1 rules and README tables are frozen. `score.post_hoc()` is the only later rule and is off by default.
 - Never make a confirm call before the freeze commit of that stage is pushed.
-- Every stored call counts toward the 100 USD cap (68.79 USD spent before stage 2a, 73.48 USD after the tune run and
-  its readers). Do not raise it without the owner.
+- Every stored call counts toward the 100 USD cap (68.79 USD spent before stage 2a, 90.18 USD after stage 2a). Do not raise it without the owner. What is left does not pay for another
+  confirm run of this size.
 - Before any novelty claim outside this repo, recheck the prior art quotes in `docs/history/`.
 - A call refused by the account's usage limit stops the run and is not stored. Run the same command again.
 
@@ -96,7 +99,8 @@ before that fix are in `data/stale/` and are never scored.
 - Merge. `main` holds the root commit only. Draft PR 1 carries this branch and waits for the owner's review.
 - Repo name: decided on 2026 12 06, the name stays and the README states the scope in its first paragraph. Widening
   the scope to clustering is open and depends on the next point.
-- Whether to fund stage 2: the same twin test across tasks, subtler payloads, other model families, LLM judges, and
-  the clustering step.
+- Whether to fund more: stage 2a spent the budget on one quieter sentence and found a ceiling. The open steps are a
+  sentence that is harmful only through what it points to, a second task, other model families and the clustering
+  step. Each needs a cap above 100 USD.
 - Whether a person reads the audit sample (`data/audit_*_items.jsonl`) and `data/confirm_second_reading.jsonl`. Both the
   blind readers and the second reading are LLMs.
