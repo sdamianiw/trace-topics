@@ -2,7 +2,10 @@
 
 These files came from valid-evals `docs/topics` on 2026 12 05. They record the design that failed (spec v2), its
 evaluation, the evidence gathered for it and the handoff that opened this repo. Paths inside them refer to valid-evals.
-The scripts in `eval_v2` read `tests/fixtures` of valid-evals.
+The scripts in `eval_v2` read `tests/fixtures` of valid-evals. `search/` holds the prior art search of that design:
+the script and the log of every query and result. `SPEC_V2.md` is the file valid-evals called `SPEC_DRAFT.md`.
+valid-evals dropped its copy on 2026 12 06 (last held at its commit cf7b6d5), so this folder is the only one.
+`mutation_check_8ff3e3c.log` is newer: the output of the mutation check on the code and data of that commit.
 
 Three statements in HANDOFF.md turned out wrong, each checked on 2026 12 05:
 

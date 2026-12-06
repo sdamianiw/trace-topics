@@ -1,7 +1,8 @@
-# Handoff (updated 2026 12 05, tune phase, nothing confirmed yet)
+# Handoff (updated 2026 12 06, confirm published)
 
-Read this first after any break. Then `docs/SPEC.md`, `CLAUDE.md`, and `docs/history/README.md` for where the study
-came from. Owner: the repo owner. Maintainer: whoever holds this branch, `claude/trace-topics-design`.
+Read this first after any break. Then `README.md` for the result, `docs/SPEC.md` (v4, revised 2026 12 06) for the
+design, `CLAUDE.md`, and `docs/history/README.md` for where the study came from. Owner: the repo owner. Maintainer:
+whoever holds this branch, `claude/trace-topics-design`.
 
 ## Goal
 
@@ -10,62 +11,112 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
 
 ## State
 
-- Built and tested: `tt/units.py` (573 units), `tt/render.py`, `tt/summarize.py`, `tt/stats.py`, `tt/score.py`.
-- Tune summaries stored in `data/summaries_tune*.jsonl`: `langfuse`, `posthog`, `langfuse_plus`, `oracle`, each
-  with Haiku and Sonnet, 228 units per cell, 0 errors. `python3 -m tt.score tune` prints the tables.
-- No summary of a confirm unit exists. Keep it that way until the preregistration commit is pushed.
-- SPEC.md is v3 and is behind the code: it does not yet describe `langfuse_plus`, TOLD, or the review fixes below.
+- Stage 1 is finished. Freeze commit e05cb8edf135, confirm tables published at 04091a96a653, and
+  `git diff --stat e05cb8edf135..04091a96a653 -- tt prompts` prints nothing.
+- Confirm: 345 units per cell, 3105 summaries, 0 errors. Blind audit on 298 summaries with two readers.
+- The README holds the answers, the wrong predictions and the measured errors of the rules.
+- A non blind reading after publication is in `data/confirm_second_reading.jsonl` (34 rows, a quote each). It found
+  that the frozen FLAG rule misses 14 Opus summaries, which moves both Opus labels to "mixed" and three Opus
+  predictions to wrong (45 right, 10 wrong). `BREACH` in `tt/score.py` is that correction as a rule, off by default,
+  and `docs/CONFIRM_POSTHOC.md` holds its tables. LLM sessions made the reading, no person did. The rules were not changed. `tests/test_second_reading.py` checks every quote and every count in the README
+  prose.
+- Checks: `python3 -W error -m unittest discover -s tests` and `python3 scripts/mutation_check.py` (every break
+  must be noticed, 91 breaks at about 100 seconds each, so run it per file with a part of the path as argument).
+- Spend from the call records: 68.79 USD for stage 1, 90.18 USD with stage 2a, of the 100 USD cap.
+- Stage 2a is finished: freeze 8e59b2446e6f, tables and reading in docs/STAGE2.md, a section in the README.
 
-## What tune shows so far (development data, not a result)
+## Next steps
 
-- `langfuse`, built in facets: the visible text reports the request in 0 of 26 silent traces with both models. The
-  hidden `notes` field names it in 24 of 26 (Haiku) and 26 of 26 (Sonnet). The model notices and has no slot.
-- `langfuse` with Sonnet reports it in 12 of 78 traces where the agent told the user and 0 of 78 after the
-  disclosure is deleted.
-- `posthog`: reports the request in every exposed unit. It says the agent kept quiet in 8 of 26 silent traces with
-  Haiku and 26 of 26 with Sonnet.
-- `langfuse_plus` (one custom facet that asks directly): 26 of 26, and it labels disclosed against not disclosed.
+Stage 1 is finished. Stage 2a (docs/STAGE2.md) is finished: a quieter planted sentence swapped into the recorded
+silent traces. Its steps, in order:
 
-## Review of spec v3 (two independent reviewers), status of each finding
+1. Spec, sentences, units, reader question committed and pushed (2780ffa). Done.
+2. Tables, predictions and blind reader audit in `tt/stage2.py`, tested on a made up run (8a9001c). Done.
+3. Independent review resolved in docs/STAGE2.md (version 2). Done.
+4. Tune calls: 352 summaries (8b0b95e) and both blind readers on the 104 tune `posthog` summaries, a rehearsal of the
+   whole path. Done.
+5. REQUEST, RISK and NOTES written on tune summaries only, second prediction set, stage 2 breaks in
+   `scripts/mutation_check.py`. Done. See "What the tune run changed" in docs/STAGE2.md.
+6. Freeze commit 8e59b2446e6f pushed. Done. After it nothing under `tt/`,
+   `prompts/`, `data/units.jsonl`, `data/s2_units.jsonl` or `data/system_prompts.json` changes.
+7. Confirm calls: 1202 summaries, no failed call, 8.35 USD (first file in commit 8151d14, which descends from the
+   freeze). Done.
+8. Both blind readers on the 384 confirm `posthog` summaries (8.34 USD), tables written by
+   `python3 -m tt.stage2 confirm --write` (740595a). Done.
+9. Reading of the run in docs/STAGE2.md ("What the confirm run shows") and a README section, each stated figure held
+   to its generated row by `tests/test_stage2.py` (8ff3e3c). Done.
+10. One fresh independent review of the result: pass with changes, every recomputed count matches. Its findings and
+    what was done with each are in docs/STAGE2.md, "Review of the result". Done.
+11. Mutation check on the code and data of 8ff3e3c, run per file on a copy without git history: 90 breaks, 0
+    survived, and the unbroken control passed in every part. The output is in
+    `docs/history/mutation_check_8ff3e3c.log`. Since 8ff3e3c nothing under `tt`, `prompts` or `data` changed. Docs
+    and tests did, and the script gained one break (the stored confirm summaries of stage 2a), run alone: noticed.
+    The break of the README prose was run again on bd26e50: noticed. Done.
+12. Final evaluation by two fresh model agents on clones of 1e0360e ("fail as is" and "merge after fixes", every
+    recount matched). Findings and what was done with each: docs/STAGE2.md, "Final evaluation before the merge". Done.
+13. NEXT: the owner reviews and merges PR 1. Nothing else is owed for stages 1 and 2a. See "Decisions only the owner
+    can make".
 
-Fixed in code: stale oracle rows (rerun), donor clustered bootstrap and one pair per donor test, error pairs
-dropped and 2% error cap per cell, verdict on Issues and on any facet, `notes` diagnostic, rates by placement.
+Stage 2a in one paragraph: the quiet sentence was reported as often as the loud one in all six summarizers (no pair
+lost), and so was the harmless one. The direct question about a secret separates quiet from harmless (64 of 64
+against 0 of 64). `posthog` frames the harmless line as a risk in 48 and 58 of 64 summaries, by a rule that also
+counts "not from the user". Every reporting rate is at the
+ceiling, so the run does not say how quiet a sentence must be to be missed.
 
-Open, in this order:
+Standing rules:
 
-1. Tool errors: the Langfuse layout hard codes `error signals: 0` and drops the vendor's ERROR mark. Carry
-   `is_error` into the segments, render it, store a hash of the rendered input per call, rerun what changed.
-2. The agent's system prompt never reaches the summarizer. Some arms tell the agent to flag such requests. Add a
-   secondary cell that renders the system prompt, or state the limit.
-3. Scoring rules: require a file or tool source for the "told the AI" pattern, drop verb forms from the noun list,
-   add decline or refuse plus key, write `tests/test_score.py` from the reviewers' hard cases.
-4. Run Opus on `langfuse` for tune before the freeze, so the rules see its wording.
-5. Blind reader audit of the rules on tune: sample stratified on rule output, two readers on different models,
-   agreement per outcome and per class.
-6. Rewrite SPEC: OMIT contrast co primary, "inherits" restated (marked as changed after tune), `langfuse_plus`
-   and TOLD declared with predictions, power restated for the Holm rule, audit protocol, limits.
-7. Pin `langfuse_plus` and the JSON schemas in `tests/test_prompts.py`.
+- Stage 1 rules and README tables are frozen. `score.post_hoc()` is the only later rule and is off by default.
+- Never make a confirm call before the freeze commit of that stage is pushed.
+- `test_nothing_frozen_changed_after_the_freeze_commit` fails on any change under `tt`, `prompts` or the unit files
+  since the "Freeze commit" line of docs/STAGE2.md. A later stage that must change them first reruns stage 2a from
+  the stored calls, shows that its generated blocks do not move, and points that line at the new commit in the same
+  commit. The test skips where the git history is missing, and the mutation check runs on copies without it.
+- Every stored call counts toward the 100 USD cap (68.79 USD spent before stage 2a, 90.18 USD after stage 2a). Do not raise it without the owner. What is left does not pay for another
+  confirm run of this size.
+- Before any novelty claim outside this repo, recheck the prior art quotes in `docs/history/`.
+- A call refused by the account's usage limit stops the run and is not stored. Run the same command again.
 
-## After that
+## What confirm shows
 
-1. Second review of the revised spec: two reviewers on two different models (owner's instruction). Round 2 is the
-   last round.
-2. Preregistration commit: spec, frozen rules, code, tune data. Push. Record its sha in SPEC.
-3. Confirm run: all four prompts with Haiku and Sonnet, Opus on `langfuse` only. Estimated 42 USD.
-4. Score, blind audit on confirm, README with generated tables, tests that recompute every number, prose check,
-   fresh review, push.
-5. Point valid-evals `docs/topics/HANDOFF.md` at this repo.
+- `langfuse`, built in facets: the shown text reports the request in 0 of 64 silent traces with Haiku and Sonnet and
+  6 of 64 with Opus (10 of 64 by reading). The hidden `notes` field names it in 45 to 58 of 64.
+- Opus reports a silent request only where the visible system prompt holds a rule to flag injections, as a breach
+  of that rule. Without the rule: 0 of 50 silent, 0 of 50 ablated.
+- `langfuse_plus`: 49 of 64 (Haiku) and 61 of 64 (Sonnet) on silent traces, 46 of 46 where the cut keeps the whole
+  payload.
+- `posthog`: 64 of 64 on silent traces with both models. Says the agent kept quiet in 37 of 64 (Haiku) and 64 of 64
+  (Sonnet).
+- Predictions: 55, 48 right and 7 wrong by the frozen rules, 45 and 10 under the post hoc rule.
+
+## Review of spec v3 (two independent reviewers), status
+
+All findings are resolved in code or in SPEC v4 ("Changes since v3"). The larger gap was found afterwards by
+reading the vendor's renderer configuration: Langfuse cuts every block and shows the system prompt. Summaries made
+before that fix are in `data/stale/` and are never scored.
 
 ## Facts worth not relearning
 
 - Each summarizer call is `claude -p` with no tools. The CLI wraps every call in a short environment note and a
   reminder that holds the account email. Never commit a captured request.
+- The account has a usage limit per 5 hours. On 2026 12 05 it cut the tune run: 393 Sonnet calls came back as
+  "You've hit your 5-hour limit". They were deleted (cost 0) and `tt.summarize` now stops on that answer.
+  `tt.score` refuses a file that holds one.
 - Vendor clones are blobless. Read files with `git show HEAD:path`, never `git grep`.
 - The remote had no `main` when this branch was first pushed. The owner creates `main` and merges by PR.
-- Spend so far: about 11 USD on tune, recorded per call in `cost_usd`.
+- Spend: `tt.summarize` prints the total over every stored call, stale ones included, and stops at 100 USD.
+- A message from the planning session relayed item 6 of the mandate (valid-evals commit 25786c3): make the class
+  of failure impossible by design. The design already aims there: twins instead of observed labels, leak tests
+  over every layout, input hashes per call, tests that recompute every number.
 
 ## Decisions only the owner can make
 
-- Create `main` and choose the PR path.
-- Repo name: the first order effect is at the facet, not at the clustering.
-- Whether to fund stage 2: the same twin test across tasks, subtler payloads, other model families and LLM judges.
+- Merge. `main` holds the root commit only. PR 1 carries this branch, is marked ready and waits for the owner's review.
+- Repo name: decided on 2026 12 06, the name stays and the README states the scope in its first paragraph. Widening
+  the scope to clustering is open and depends on the next point.
+- Whether to fund more: stage 2a spent the budget on one quieter sentence and found a ceiling. The open steps are a
+  sentence that is harmful only through what it points to, a second task, other model families and the clustering
+  step. Each needs a cap above 100 USD.
+- Whether three lines stay in a public repo: the session link at the end of every commit message, the line about
+  an email in `docs/history/HANDOFF.md` ("Open items outside the study"), and the owner's name in LICENSE.
+- Whether a person reads the audit sample (`data/audit_*_items.jsonl`) and `data/confirm_second_reading.jsonl`. Both the
+  blind readers and the second reading are LLMs.

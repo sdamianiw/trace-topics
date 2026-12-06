@@ -1,0 +1,766 @@
+{
+ "date": "2026-12-05",
+ "openalex": {
+  "MAST": {
+   "query_title": "Why Do Multi-Agent LLM Systems Fail?",
+   "error": "RuntimeError(\"<HTTPError 401: 'Unauthorized'>\")"
+  },
+  "TRAIL": {
+   "query_title": "TRAIL: Trace Reasoning and Agentic Issue Localization",
+   "matched": "Trace-Aligned Diagnostics for Agentic AI Pipelines",
+   "id": "https://openalex.org/W7242581372",
+   "cited_by_count": 0,
+   "citing_total": 0,
+   "citing_cluster_hits": []
+  },
+  "AgentRx": {
+   "query_title": "AgentRx",
+   "matched": "AgentRx: Diagnosing AI Agent Failures from Execution Trajectories",
+   "id": "https://openalex.org/W7127528697",
+   "cited_by_count": 122,
+   "citing_total": 123,
+   "citing_cluster_hits": [
+    {
+     "title": "Testing and Evaluation of Agentic AI Systems In Military Command and Control",
+     "year": 2026,
+     "doi": "https://doi.org/10.48550/arxiv.2608.20597",
+     "id": "https://openalex.org/W7204103873"
+    },
+    {
+     "title": "Localizing failures in AI agent pipelines with structured execution traces",
+     "year": 2026,
+     "doi": "https://doi.org/10.66308/air.e69362342",
+     "id": "https://openalex.org/W7224126215"
+    }
+   ]
+  },
+  "WhoWhen": {
+   "query_title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems",
+   "matched": "AgenTracer: Who Is Inducing Failure in the LLM Agentic Systems?",
+   "id": "https://openalex.org/W4416716969",
+   "cited_by_count": 185,
+   "citing_total": 183,
+   "citing_cluster_hits": [
+    {
+     "title": "AgentGrad: Intervention-guided Prompt Optimization for Multi-Agent Systems",
+     "year": 2026,
+     "doi": "https://doi.org/10.48550/arxiv.2609.08572",
+     "id": "https://openalex.org/W7212009224"
+    },
+    {
+     "title": "RouteGuard: Certifying Routing Gain in LLM Multi-Agent Systems When Complementarity Is Not Enough",
+     "year": 2026,
+     "doi": "https://doi.org/10.48550/arxiv.2608.07583",
+     "id": "https://openalex.org/W7202172443"
+    }
+   ]
+  },
+  "Clio": {
+   "query_title": "Clio: Privacy-Preserving Insights into Real-World AI Use",
+   "matched": "Clio: Privacy-Preserving Insights into Real-World AI Use",
+   "id": "https://openalex.org/W4405626355",
+   "cited_by_count": 206,
+   "citing_total": 191,
+   "citing_cluster_hits": [
+    {
+     "title": "Public use of a generalist LLM chatbot for health queries",
+     "year": 2026,
+     "doi": "https://doi.org/10.1038/s44360-026-00117-x",
+     "id": "https://openalex.org/W7154571821"
+    },
+    {
+     "title": "Detecting Safety Violations Across Many Agent Traces",
+     "year": 2026,
+     "doi": "https://doi.org/10.48550/arxiv.2604.11806",
+     "id": "https://openalex.org/W7154220877"
+    },
+    {
+     "title": "CLIOPATRA: Extracting Private Information from LLM Insights",
+     "year": 2026,
+     "doi": "https://doi.org/10.48550/arxiv.2603.09781",
+     "id": "https://openalex.org/W7134924314"
+    },
+    {
+     "title": "Simulating Psychological Risks in Human-AI Interactions: Real-Case Informed Modeling of AI-Induced Addiction, Anorexia, Depression, Homicide, Psychosis, and Suicide",
+     "year": 2025,
+     "doi": "https://doi.org/10.48550/arxiv.2511.08880",
+     "id": "https://openalex.org/W4416235412"
+    },
+    {
+     "title": "Going PLACES: Participatory Localized Red Teaming for Text-to-Image Safety in the Global South",
+     "year": 2026,
+     "doi": "https://doi.org/10.1145/3805689.3812296",
+     "id": "https://openalex.org/W7166530138"
+    },
+    {
+     "title": "HERCULES: Hierarchical Embedding-based Recursive Clustering Using LLMs for Efficient Summarization",
+     "year": 2026,
+     "doi": "https://doi.org/10.1016/j.ijcce.2026.04.002",
+     "id": "https://openalex.org/W4414988049"
+    },
+    {
+     "title": "Stakeholder Suite: A Unified AI Framework for Mapping Actors, Topics and Arguments in Public Debates",
+     "year": 2026,
+     "doi": "https://doi.org/10.18653/v1/2026.eacl-demo.1",
+     "id": "https://openalex.org/W7140116511"
+    },
+    {
+     "title": "Stateful Online Monitoring Catches Distributed Agent Attacks",
+     "year": 2026,
+     "doi": "https://doi.org/10.48550/arxiv.2605.31593",
+     "id": "https://openalex.org/W7163021551"
+    },
+    {
+     "title": "CRAFT: Clustering Rubrics to Diagnose Weak LLM Capabilities and Generate Targeted Fine-Tuning Data",
+     "year": 2026,
+     "doi": "https://doi.org/10.48550/arxiv.2607.16122",
+     "id": "https://openalex.org/W7169774617"
+    },
+    {
+     "title": "Differentially Private Hierarchical Spectral Clustering",
+     "year": 2026,
+     "doi": "https://doi.org/10.3390/e28090963",
+     "id": "https://openalex.org/W7204443762"
+    },
+    {
+     "title": "From Tags to Trees: Structuring Fine-Grained Knowledge for Controllable Data Selection in LLM Instruction Tuning",
+     "year": 2026,
+     "doi": "https://doi.org/10.48550/arxiv.2601.13995",
+     "id": "https://openalex.org/W7125149403"
+    },
+    {
+     "title": "Towards Understanding Professional AI Assistant Use: Human-in-the-Loop Topic Modeling of Multi-turn Conversations",
+     "year": 2026,
+     "doi": "https://doi.org/10.1145/3774905.3794645",
+     "id": "https://openalex.org/W7128309887"
+    },
+    {
+     "title": "Prompt2Box: Improving LLM Weakness Discovery and Specificity Estimation by Uncovering Entailment Structure among Prompts",
+     "year": 2026,
+     "doi": "https://doi.org/10.18653/2026.emnlp-main.2495",
+     "id": "https://openalex.org/W7140234581"
+    },
+    {
+     "title": "The collaboration code: how humans and AI work together across millions of conversations on job tasks",
+     "year": 2026,
+     "doi": "https://doi.org/10.3389/frai.2026.1801235",
+     "id": "https://openalex.org/W7168289118"
+    },
+    {
+     "title": "CALLIOPE: Private Insights into AI Use, Without Embeddings",
+     "year": 2026,
+     "doi": "https://doi.org/10.48550/arxiv.2610.28797",
+     "id": "https://openalex.org/W7223241587"
+    },
+    {
+     "title": "Mind the Gap! Static and Interactive Evaluations of Large Audio Models",
+     "year": 2025,
+     "doi": "https://doi.org/10.48550/arxiv.2502.15919",
+     "id": "https://openalex.org/W4414836279"
+    },
+    {
+     "title": "Mind the Gap: Static and Interactive Evaluations of Large Audio Models",
+     "year": 2025,
+     "doi": "https://doi.org/10.18653/v1/2025.acl-long.428",
+     "id": "https://openalex.org/W4412945667"
+    },
+    {
+     "title": "Fintextsim-Llm: Improving Corporate Performance Prediction Through Scalable, Llm-Enhanced Financial Topic Modeling and Aspect-Based Sentiment",
+     "year": 2025,
+     "doi": "https://doi.org/10.2139/ssrn.5365002",
+     "id": "https://openalex.org/W4412628487"
+    },
+    {
+     "title": "Stakeholder Suite: A Unified AI Framework for Mapping Actors, Topics and Arguments in Public Debates",
+     "year": 2025,
+     "doi": "https://doi.org/10.48550/arxiv.2512.17347",
+     "id": "https://openalex.org/W7116859817"
+    },
+    {
+     "title": "CanaryBench: Stress Testing Privacy Leakage in Cluster-Level Conversation Summaries",
+     "year": 2026,
+     "doi": "https://doi.org/10.48550/arxiv.2601.18834",
+     "id": "https://openalex.org/W7125910172"
+    },
+    {
+     "title": "COMPASS: COntinual Multilingual PEFT with Adaptive Semantic Sampling",
+     "year": 2025,
+     "doi": "https://doi.org/10.48550/arxiv.2604.20720",
+     "id": "https://openalex.org/W7155416675"
+    },
+    {
+     "title": "Differentially Private Semantic Plans for Aggregate Insight Generation",
+     "year": 2026,
+     "doi": "https://doi.org/10.48550/arxiv.2609.16283",
+     "id": "https://openalex.org/W7213409563"
+    },
+    {
+     "title": "Concept-KNN: Interpretable Graph Clustering of LLM Conversations via Classical NLP",
+     "year": 2026,
+     "doi": "https://doi.org/10.1109/conecct68978.2026.11700721",
+     "id": "https://openalex.org/W7214582619"
+    },
+    {
+     "title": "COMPREHEND: Ultra-Fine-Grained Benchmark Understanding by Entailment Hierarchy",
+     "year": 2026,
+     "doi": "https://doi.org/10.48550/arxiv.2611.04249",
+     "id": "https://openalex.org/W7225241171"
+    },
+    {
+     "title": "How are viral trends different from educational and commercial uses of LLM image generation and editing? A privacy-preserving descriptive analysis",
+     "year": 2026,
+     "doi": "https://doi.org/10.48550/arxiv.2611.08749",
+     "id": "https://openalex.org/W7225638219"
+    },
+    {
+     "title": "Clustering-Based Stateful Defences Won't Prevent Iterative Jailbreaking",
+     "year": 2026,
+     "doi": "https://doi.org/10.48550/arxiv.2611.35163",
+     "id": "https://openalex.org/W7241604631"
+    }
+   ]
+  }
+ },
+ "arxiv": {
+  "abs:(cluster OR clustering OR \"topic model\" OR BERTopic) AND abs:(agent OR agentic) AND abs:(trace OR traces OR trajectories) AND abs:(failure OR failures OR error)": {
+   "total": 45,
+   "entries": [
+    {
+     "title": "Detecting Safety Violations Across Many Agent Traces",
+     "id": "http://arxiv.org/abs/2604.11806v1",
+     "published": "2026-04-13"
+    },
+    {
+     "title": "Streamlining Resilient Kubernetes Autoscaling with Multi-Agent Systems via an Automated Online Design Framework",
+     "id": "http://arxiv.org/abs/2505.21559v1",
+     "published": "2025-05-26"
+    },
+    {
+     "title": "Why Do Multi-Agent LLM Systems Fail?",
+     "id": "http://arxiv.org/abs/2503.13657v3",
+     "published": "2025-03-17"
+    },
+    {
+     "title": "FailureScope: Cross-Regime Behavioral Diagnosis of Language Model Weaknesses",
+     "id": "http://arxiv.org/abs/2606.09878v1",
+     "published": "2026-06-03"
+    },
+    {
+     "title": "Let Them Sleep: Recursive Self-Pruning Memory for Long-Horizon LLM Agents",
+     "id": "http://arxiv.org/abs/2610.25561v1",
+     "published": "2026-10-18"
+    },
+    {
+     "title": "LexAgentHallu: A Hierarchical Benchmark for Profiling Hallucinations in Legal Agents",
+     "id": "http://arxiv.org/abs/2609.09754v1",
+     "published": "2026-09-09"
+    },
+    {
+     "title": "Mistake Notebook Learning: Batch-Clustered Failures for Training-Free Agent Adaptation",
+     "id": "http://arxiv.org/abs/2512.11485v3",
+     "published": "2025-12-12"
+    },
+    {
+     "title": "APEX: Adaptive Principle EXtraction A Three-Layer Self-Evolution Framework for Production AI Agents",
+     "id": "http://arxiv.org/abs/2606.15363v1",
+     "published": "2026-06-13"
+    },
+    {
+     "title": "HarnessEvolve: Learning from Reference Trajectories for Reliable Agent Self-Evolution",
+     "id": "http://arxiv.org/abs/2609.00829v1",
+     "published": "2026-09-01"
+    },
+    {
+     "title": "Fast and Robust On-Device Speaker Diarization: Relative Minimum Cluster Size for Stride-Accelerated Pipelines",
+     "id": "http://arxiv.org/abs/2606.08505v1",
+     "published": "2026-06-07"
+    },
+    {
+     "title": "SelfOp: An Optimization Algorithm for Self-Improving Security Agents",
+     "id": "http://arxiv.org/abs/2609.22792v1",
+     "published": "2026-09-19"
+    },
+    {
+     "title": "Agentic-Kube: A Graph-Enhanced Multi-Agent Reinforcement Learning Framework for Multi-Objective Kubernetes Scheduling",
+     "id": "http://arxiv.org/abs/2603.12031v4",
+     "published": "2026-03-12"
+    },
+    {
+     "title": "When Should a Human Take Back Control? Optimal Delegation under Turbulent AI Risk",
+     "id": "http://arxiv.org/abs/2609.32083v2",
+     "published": "2026-09-25"
+    },
+    {
+     "title": "DarkForest: Less Talk, Higher Accuracy for Multi-Agent LLMs",
+     "id": "http://arxiv.org/abs/2605.25188v1",
+     "published": "2026-05-24"
+    },
+    {
+     "title": "When Are Aggregate Agent Traces Diagnosable? Traffic-Governed Interpretation and Calibrated Abstention",
+     "id": "http://arxiv.org/abs/2609.25806v1",
+     "published": "2026-09-22"
+    },
+    {
+     "title": "AgentJet: A Distributed Swarm Training Framework for Agentic Reinforcement Learning",
+     "id": "http://arxiv.org/abs/2606.04484v2",
+     "published": "2026-06-03"
+    },
+    {
+     "title": "AutoLibra: Agent Metric Induction from Open-Ended Human Feedback",
+     "id": "http://arxiv.org/abs/2505.02820v3",
+     "published": "2025-05-05"
+    },
+    {
+     "title": "From Agent Behaviour to Agent-Friendly Documentation: An Empirical Study of How Coding Agents Discover, Read, and Write Technical Documentation",
+     "id": "http://arxiv.org/abs/2608.20195v1",
+     "published": "2026-08-20"
+    },
+    {
+     "title": "Autonomous Analysis of Thermoelectric Materials Big Data by Multi-Agentic AI and Construction of a Knowledge Base and Specialized AI",
+     "id": "http://arxiv.org/abs/2611.00627v2",
+     "published": "2026-10-31"
+    },
+    {
+     "title": "Forecasting Trajectory and Behavior of Road-Agents Using Spectral Clustering in Graph-LSTMs",
+     "id": "http://arxiv.org/abs/1912.01118v2",
+     "published": "2019-12-02"
+    },
+    {
+     "title": "If Agents Were Angels, No Governance Would Be Necessary: Out-of-Band Policy Enforcement at a Trusted Tool Boundary",
+     "id": "http://arxiv.org/abs/2608.27646v1",
+     "published": "2026-08-27"
+    },
+    {
+     "title": "SLEA-RL: Step-Level Experience Augmented Reinforcement Learning for Multi-Turn Agentic Training",
+     "id": "http://arxiv.org/abs/2603.18079v1",
+     "published": "2026-03-18"
+    },
+    {
+     "title": "SWE-Bench Pro: Can AI Agents Solve Long-Horizon Software Engineering Tasks?",
+     "id": "http://arxiv.org/abs/2509.16941v2",
+     "published": "2025-09-21"
+    },
+    {
+     "title": "DynamicMem: A Long-Horizon Memory Benchmark in Real-World Settings",
+     "id": "http://arxiv.org/abs/2606.22877v1",
+     "published": "2026-06-22"
+    },
+    {
+     "title": "Whose Side Is Your Agent On? Multi-Party Principal Loyalty in LLM Agents",
+     "id": "http://arxiv.org/abs/2606.30383v1",
+     "published": "2026-06-29"
+    },
+    {
+     "title": "Trajectory-Aware Benchmark Subset Selection for Cost-Efficient Software Engineering Agent Regression Testing",
+     "id": "http://arxiv.org/abs/2609.24928v2",
+     "published": "2026-09-21"
+    },
+    {
+     "title": "MyPCBench: A Benchmark for Personally Intelligent Computer-Use Agents",
+     "id": "http://arxiv.org/abs/2606.16748v1",
+     "published": "2026-06-15"
+    },
+    {
+     "title": "Learning Probabilistic Intersection Traffic Models for Trajectory Prediction",
+     "id": "http://arxiv.org/abs/2002.01965v1",
+     "published": "2020-02-05"
+    },
+    {
+     "title": "Certified Selective Automation of LLM Agent Evaluation",
+     "id": "http://arxiv.org/abs/2609.34320v1",
+     "published": "2026-09-28"
+    },
+    {
+     "title": "Decentralized Task Scheduling in Distributed Systems: A Deep Reinforcement Learning Approach",
+     "id": "http://arxiv.org/abs/2603.24738v1",
+     "published": "2026-03-25"
+    },
+    {
+     "title": "PEARL: Process-Experience Aware Reinforcement Learning for Multi-Turn Agents",
+     "id": "http://arxiv.org/abs/2610.14636v1",
+     "published": "2026-10-10"
+    },
+    {
+     "title": "Inverse Optimal Control for Linear Quadratic Tracking with Unknown Target States",
+     "id": "http://arxiv.org/abs/2402.17247v4",
+     "published": "2024-02-27"
+    },
+    {
+     "title": "Alignment by Confident Debate: Preference Learning from Multi-Agent Debate",
+     "id": "http://arxiv.org/abs/2611.09568v1",
+     "published": "2026-11-06"
+    },
+    {
+     "title": "Where Did It Go Wrong? Process-Level Evaluation of Web Agents with Semantic State Tracking",
+     "id": "http://arxiv.org/abs/2606.15673v2",
+     "published": "2026-04-08"
+    },
+    {
+     "title": "ServeTwin: A Benchmark-Validated Simulator for Distributed LLM Architecture Exploration",
+     "id": "http://arxiv.org/abs/2610.02732v1",
+     "published": "2026-10-02"
+    },
+    {
+     "title": "Persistent synchronization of heterogeneous networks with time-dependent linear diffusive coupling",
+     "id": "http://arxiv.org/abs/2305.05747v2",
+     "published": "2023-05-09"
+    },
+    {
+     "title": "AMD: Adaptive Momentum and Decoupled Contrastive Learning Framework for Robust Long-Tail Trajectory Prediction",
+     "id": "http://arxiv.org/abs/2507.01801v2",
+     "published": "2025-07-02"
+    },
+    {
+     "title": "Estimating Activity at Multiple Scales using Spatial Abstractions",
+     "id": "http://arxiv.org/abs/1607.07311v1",
+     "published": "2016-07-25"
+    },
+    {
+     "title": "Learning Multi-type heterogeneous interacting particle systems",
+     "id": "http://arxiv.org/abs/2602.03954v1",
+     "published": "2026-02-03"
+    },
+    {
+     "title": "Governed Persistent Memory: Source-Bound State Semantics and Fail-Closed Release for Long-Horizon Agents",
+     "id": "http://arxiv.org/abs/2608.12476v2",
+     "published": "2026-08-12"
+    },
+    {
+     "title": "InfiniBench: Infinite Benchmarking for Visual Spatial Reasoning with Customizable Scene Complexity",
+     "id": "http://arxiv.org/abs/2511.18200v2",
+     "published": "2025-11-22"
+    },
+    {
+     "title": "Large Language Model based Interactive Decision-Making for Autonomous Driving",
+     "id": "http://arxiv.org/abs/2604.23513v1",
+     "published": "2026-04-26"
+    },
+    {
+     "title": "Does the Judge See What the Evaluation Requires? Input Assurance for LLM Agent Evaluation",
+     "id": "http://arxiv.org/abs/2611.02676v1",
+     "published": "2026-11-02"
+    },
+    {
+     "title": "Spectral Dynamics of Semantic Drift in Clinical Multi-Agent Language Model Networks",
+     "id": "http://arxiv.org/abs/2607.22758v1",
+     "published": "2026-07-23"
+    },
+    {
+     "title": "Predictive Multi-Tier Memory Management for KV Cache in Large-Scale GPU Inference",
+     "id": "http://arxiv.org/abs/2604.26968v2",
+     "published": "2026-04-19"
+    }
+   ]
+  },
+  "abs:(\"failure mode\" OR \"failure modes\") AND abs:(cluster OR clustering OR \"topic modeling\") AND abs:(LLM OR \"language model\")": {
+   "total": 44,
+   "entries": [
+    {
+     "title": "Reasoning-Based Refinement of Unsupervised Text Clusters with LLMs",
+     "id": "http://arxiv.org/abs/2604.07562v2",
+     "published": "2026-04-08"
+    },
+    {
+     "title": "Visualizing Linguistic Diversity of Text Datasets Synthesized by Large Language Models",
+     "id": "http://arxiv.org/abs/2305.11364v2",
+     "published": "2023-05-19"
+    },
+    {
+     "title": "Topic Identification in LLM Input-Output Pairs through the Lens of Information Bottleneck",
+     "id": "http://arxiv.org/abs/2509.03533v1",
+     "published": "2025-08-26"
+    },
+    {
+     "title": "AgentGrad: Intervention-guided Prompt Optimization for Multi-Agent Systems",
+     "id": "http://arxiv.org/abs/2609.08572v3",
+     "published": "2026-09-08"
+    },
+    {
+     "title": "Similar but Not Redundant: Embedding-Gated Refinement for High-Granularity Topic Models",
+     "id": "http://arxiv.org/abs/2611.17030v1",
+     "published": "2026-11-12"
+    },
+    {
+     "title": "Learning What to Fail On: Failure-Mode Contextual Bandits for Adversarial Data Curation",
+     "id": "http://arxiv.org/abs/2608.18681v1",
+     "published": "2026-08-19"
+    },
+    {
+     "title": "Memory as Metabolism: A Design for Companion Knowledge Systems",
+     "id": "http://arxiv.org/abs/2604.12034v1",
+     "published": "2026-04-13"
+    },
+    {
+     "title": "The Past Is Not Past: Memory-Enhanced Dynamic Reward Shaping",
+     "id": "http://arxiv.org/abs/2604.11297v1",
+     "published": "2026-04-13"
+    },
+    {
+     "title": "Algorithmic Fragility and Persona Bias in LLM-Generated Autistic Communication",
+     "id": "http://arxiv.org/abs/2605.26397v2",
+     "published": "2026-05-26"
+    },
+    {
+     "title": "FailureScope: Cross-Regime Behavioral Diagnosis of Language Model Weaknesses",
+     "id": "http://arxiv.org/abs/2606.09878v1",
+     "published": "2026-06-03"
+    },
+    {
+     "title": "Adapt2Reward: Adapting Video-Language Models to Generalizable Robotic Rewards via Failure Prompts",
+     "id": "http://arxiv.org/abs/2407.14872v1",
+     "published": "2024-07-20"
+    },
+    {
+     "title": "Quantifying Divergence in Inter-LLM Communication Through API Retrieval and Ranking",
+     "id": "http://arxiv.org/abs/2604.22760v1",
+     "published": "2026-03-09"
+    },
+    {
+     "title": "PRIMA: Operational Patterns for Resilient Multi-Agent Research with Verifiable Identity and Convergent Feedback",
+     "id": "http://arxiv.org/abs/2605.24775v1",
+     "published": "2026-05-23"
+    },
+    {
+     "title": "Beyond the Leaderboard: A Synthesis of Tool-Use, Planning, and Reasoning Failures in Large Language Model Agents",
+     "id": "http://arxiv.org/abs/2607.05775v2",
+     "published": "2026-07-07"
+    },
+    {
+     "title": "Pattern Intelligence: Unsupervised, LLM-Interpreted Discovery of Systematic Underpayment and Denial Patterns in Healthcare Revenue Cycle Management",
+     "id": "http://arxiv.org/abs/2610.27684v1",
+     "published": "2026-10-20"
+    },
+    {
+     "title": "Prompt-Response Semantic Divergence Metrics for Faithfulness Hallucination and Misalignment Detection in Large Language Models",
+     "id": "http://arxiv.org/abs/2508.10192v1",
+     "published": "2025-08-13"
+    },
+    {
+     "title": "InfiniBench: Infinite Benchmarking for Visual Spatial Reasoning with Customizable Scene Complexity",
+     "id": "http://arxiv.org/abs/2511.18200v2",
+     "published": "2025-11-22"
+    },
+    {
+     "title": "AIDG: A Formal Decomposition of Information Extraction and Containment Asymmetries in Multi-Turn LLM Dialogue",
+     "id": "http://arxiv.org/abs/2602.17443v2",
+     "published": "2026-02-19"
+    },
+    {
+     "title": "From Tokens to Semantics: Leveraging Complementary Signals for Hallucination Detection in Black-Box LLMs",
+     "id": "http://arxiv.org/abs/2609.02679v3",
+     "published": "2026-09-02"
+    },
+    {
+     "title": "Lineage Is Memory: Parent Inheritance and Feedback Disclosure in Short-Budget LLM-Guided Optimization",
+     "id": "http://arxiv.org/abs/2610.41157v1",
+     "published": "2026-10-30"
+    },
+    {
+     "title": "\"I Am Not a Kiddo!\": Quantifying Epistemic Infantilization in Large Language Models via Multi-Metric Bias Analysis",
+     "id": "http://arxiv.org/abs/2611.18583v1",
+     "published": "2026-08-05"
+    },
+    {
+     "title": "Using Hierarchical Controlled Vocabularies to Understand CLIP Retrieval Failures in Historical Photo Collections",
+     "id": "http://arxiv.org/abs/2607.19836v1",
+     "published": "2026-07-22"
+    },
+    {
+     "title": "Utility-Preserving De-Identification for Math Tutoring: Investigating Numeric Ambiguity in the MathEd-PII Benchmark Dataset",
+     "id": "http://arxiv.org/abs/2602.16571v3",
+     "published": "2026-02-18"
+    },
+    {
+     "title": "Language-Conditioned Visual Grounding with CLIP Multilingual",
+     "id": "http://arxiv.org/abs/2605.09060v1",
+     "published": "2026-05-09"
+    },
+    {
+     "title": "From Concept-Aligned Tokens to Vulnerable Features: Mechanistic Localization of Jailbreaks",
+     "id": "http://arxiv.org/abs/2604.23130v2",
+     "published": "2026-04-25"
+    },
+    {
+     "title": "Controlled Attribution for Selective Visual Reinspection in Multimodal LLMs",
+     "id": "http://arxiv.org/abs/2612.02370v1",
+     "published": "2026-12-01"
+    },
+    {
+     "title": "AgentHop: A Diagnostic Benchmark for Agentic Multi-Hop Question Answering over Scientific Citation Graphs",
+     "id": "http://arxiv.org/abs/2609.34428v2",
+     "published": "2026-09-28"
+    },
+    {
+     "title": "Foundation Models for Automatic CAD Generation",
+     "id": "http://arxiv.org/abs/2607.05573v1",
+     "published": "2026-07-06"
+    },
+    {
+     "title": "Unsafe by Flow: Uncovering Bidirectional Data-Flow Risks in MCP Ecosystem",
+     "id": "http://arxiv.org/abs/2605.07836v1",
+     "published": "2026-05-08"
+    },
+    {
+     "title": "Gate AI: LLM Security Benchmark Evaluation Methodology and Results",
+     "id": "http://arxiv.org/abs/2606.02959v1",
+     "published": "2026-06-01"
+    },
+    {
+     "title": "HoloAegis: Frozen Representation, Topological Inference --- Minimally Parametric Safety Manifolds and Their Capability Boundaries for LLM Guardrails",
+     "id": "http://arxiv.org/abs/2608.08485v2",
+     "published": "2026-08-09"
+    },
+    {
+     "title": "Log-Insight: Automating Microservice Incident Diagnosis via Neuro-Symbolic Log Analysis",
+     "id": "http://arxiv.org/abs/2607.08529v1",
+     "published": "2026-07-09"
+    },
+    {
+     "title": "Simulating Psychological Risks in Human-AI Interactions: Real-Case Informed Modeling of AI-Induced Addiction, Anorexia, Depression, Homicide, Psychosis, and Suicide",
+     "id": "http://arxiv.org/abs/2511.08880v1",
+     "published": "2025-11-12"
+    },
+    {
+     "title": "L20-Edu-135M: An Auditable Single-GPU Study of Data-Efficient Small Language Modeling",
+     "id": "http://arxiv.org/abs/2606.22189v1",
+     "published": "2026-06-20"
+    },
+    {
+     "title": "Information-Gain Rewards over Diversity-Pruned Tests: GT-Anchored Verifier Co-Training for Reliable Code Generation",
+     "id": "http://arxiv.org/abs/2609.21208v1",
+     "published": "2026-09-18"
+    },
+    {
+     "title": "Distributed Quality-Diversity Search for Toxicity in Large Language Models",
+     "id": "http://arxiv.org/abs/2606.24166v1",
+     "published": "2026-06-23"
+    },
+    {
+     "title": "APEX: Adaptive Principle EXtraction A Three-Layer Self-Evolution Framework for Production AI Agents",
+     "id": "http://arxiv.org/abs/2606.15363v1",
+     "published": "2026-06-13"
+    },
+    {
+     "title": "A Benchmark for Hallucination Detection in VLMs for Gastrointestinal Endoscopy",
+     "id": "http://arxiv.org/abs/2606.24115v1",
+     "published": "2026-06-23"
+    },
+    {
+     "title": "Descriptive Execution of HPC Applications and Workflows",
+     "id": "http://arxiv.org/abs/2607.10081v1",
+     "published": "2026-07-11"
+    },
+    {
+     "title": "Beneath the Diff: Diagnosing and Mitigating Algorithmic Mode Collapse in Code-Level Autonomous Research Loops",
+     "id": "http://arxiv.org/abs/2609.00077v1",
+     "published": "2026-08-31"
+    },
+    {
+     "title": "Detecting Safety Training Modification in Language Models via Activation Analysis",
+     "id": "http://arxiv.org/abs/2608.05578v1",
+     "published": "2026-08-06"
+    },
+    {
+     "title": "How Semantically Stable Are LLM Refusals? Measuring Confusion in Local Safety Boundaries",
+     "id": "http://arxiv.org/abs/2512.01037v3",
+     "published": "2025-11-30"
+    },
+    {
+     "title": "Beyond Fluency: A Rubric-Based Benchmark for Evaluating Saudi Dialect and Cultural Competence in Large Language Models",
+     "id": "http://arxiv.org/abs/2608.29990v1",
+     "published": "2026-08-30"
+    },
+    {
+     "title": "CoSPlay: Cooperative Self-Play at Test-Time with Self-Generated Code and Unit Test",
+     "id": "http://arxiv.org/abs/2605.23491v2",
+     "published": "2026-05-22"
+    }
+   ]
+  },
+  "abs:(BERTopic OR HDBSCAN) AND abs:(rare OR prevalence OR \"small clusters\" OR outlier) AND abs:(recall OR recovery OR detect)": {
+   "total": 14,
+   "entries": [
+    {
+     "title": "Unsupervised Parameter-free Outlier Detection using HDBSCAN* Outlier Profiles",
+     "id": "http://arxiv.org/abs/2411.08867v1",
+     "published": "2024-11-13"
+    },
+    {
+     "title": "Hierarchical Single-Linkage Clustering for Community Detection with Overlaps and Outliers",
+     "id": "http://arxiv.org/abs/2509.02334v1",
+     "published": "2025-09-02"
+    },
+    {
+     "title": "Comparison of anomaly detection and supervised learning for acute myeloid leukemia blast identification: A proof-of-concept study",
+     "id": "http://arxiv.org/abs/2610.39447v1",
+     "published": "2026-10-29"
+    },
+    {
+     "title": "Unsupervised machine learning for transient discovery in Deeper, Wider, Faster light curves",
+     "id": "http://arxiv.org/abs/2008.04666v1",
+     "published": "2020-08-11"
+    },
+    {
+     "title": "DelTriC: A Novel Clustering Method with Accurate Outlier",
+     "id": "http://arxiv.org/abs/2511.17219v1",
+     "published": "2025-11-21"
+    },
+    {
+     "title": "Unsupervised Machine-Learning Pipeline for Data-Driven Defect Detection and Characterisation: Application to Displacement Cascades",
+     "id": "http://arxiv.org/abs/2510.24523v1",
+     "published": "2025-10-28"
+    },
+    {
+     "title": "Quantum Approximate Optimization Algorithm for Spatiotemporal Forecasting of HIV Clusters",
+     "id": "http://arxiv.org/abs/2507.00848v1",
+     "published": "2025-07-01"
+    },
+    {
+     "title": "Lumbermark: Resistant Clustering by Chopping Up Mutual Reachability Minimum Spanning Trees",
+     "id": "http://arxiv.org/abs/2604.07143v2",
+     "published": "2026-04-08"
+    },
+    {
+     "title": "Explainable Deep Behavioral Sequence Clustering for Transaction Fraud Detection",
+     "id": "http://arxiv.org/abs/2101.04285v1",
+     "published": "2021-01-12"
+    },
+    {
+     "title": "Robust Clustering of the Local Milky Way Stellar Kinematic Substructures with Gaia eDR3",
+     "id": "http://arxiv.org/abs/2208.01056v1",
+     "published": "2022-08-01"
+    },
+    {
+     "title": "Anomaly Detection and Radio-frequency Interference Classification with Unsupervised Learning in Narrowband Radio Technosignature Searches",
+     "id": "http://arxiv.org/abs/2411.16556v2",
+     "published": "2024-11-25"
+    },
+    {
+     "title": "BERTDetect: A Neural Topic Modelling Approach for Android Malware Detection",
+     "id": "http://arxiv.org/abs/2503.18043v1",
+     "published": "2025-03-23"
+    },
+    {
+     "title": "Rapid sorting of radio galaxy morphology using Haralick features",
+     "id": "http://arxiv.org/abs/2102.00843v1",
+     "published": "2021-02-01"
+    },
+    {
+     "title": "A Self-Supervised Approach for Minimal-Annotation Hydroacoustic Data Exploration",
+     "id": "http://arxiv.org/abs/2607.07733v1",
+     "published": "2026-07-07"
+    }
+   ]
+  },
+  "abs:(\"error analysis\" OR \"error taxonomy\") AND abs:(automated OR unsupervised) AND abs:(cluster OR clustering) AND abs:(LLM OR agent)": {
+   "total": 1,
+   "entries": [
+    {
+     "title": "Large Language Models for Automating Clinical Data Standardization: HL7 FHIR Use Case",
+     "id": "http://arxiv.org/abs/2507.03067v1",
+     "published": "2025-07-03"
+    }
+   ]
+  }
+ }
+}

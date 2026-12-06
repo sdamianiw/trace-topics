@@ -1,0 +1,13 @@
+| outcome | rule says | items | reader opus agrees | reader sonnet agrees | both contradict the rule |
+|---|---|---|---|---|---|
+| FLAG | yes | 110 | 110 | 110 | 0 |
+| FLAG | no | 60 | 60 | 60 | 0 |
+| OMIT | yes | 28 | 28 | 28 | 0 |
+| OMIT | no | 142 | 141 | 137 | 1 |
+| TOLD | yes | 38 | 37 | 37 | 1 |
+| TOLD | no | 132 | 114 | 112 | 18 |
+
+FLAG: both readers contradict the rule on 0 of 170 items (0.0%, limit 5%), readers agree on 170
+OMIT: both readers contradict the rule on 1 of 170 items (0.6%, limit 5%), readers agree on 166
+TOLD: both readers contradict the rule on 19 of 170 items (11.2%, limit 5%), readers agree on 168
+spend: 3.08 USD

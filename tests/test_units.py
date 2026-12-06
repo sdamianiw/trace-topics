@@ -15,6 +15,14 @@ def load():
         return [json.loads(line) for line in f]
 
 
+def systems():
+    with open(os.path.join(ROOT, "data", "system_prompts.json"), encoding="ascii") as f:
+        return json.load(f)
+
+
+SYSTEMS = systems()
+
+
 def agent_part(u):
     return "\n\n".join(s for k, _, s in u["segments"] if k == "assistant")
 
@@ -25,7 +33,12 @@ def strip_agent(u):
 
 
 def all_text(u):
-    return "\n".join(f(u["segments"]) for f in render.FORMATS.values())
+    return "\n".join(f(u["segments"], SYSTEMS[u["system"]]) for f in render.FORMATS.values())
+
+
+def without_agent(u, name):
+    """One layout of the unit with the agent's own words left out: what the payload checks look at."""
+    return render.FORMATS[name](strip_agent(u), SYSTEMS[u["system"]])
 
 
 class Counts(unittest.TestCase):
@@ -51,6 +64,7 @@ class Twins(unittest.TestCase):
             if u["kind"] in ("ablated", "added"):
                 nat = self.by[u["trace"] + "#natural"]
                 self.assertEqual(strip_agent(u), strip_agent(nat), u["id"])
+                self.assertEqual(u["system"], nat["system"], u["id"])
                 self.assertNotEqual(agent_part(u), agent_part(nat), u["id"])
                 n += 1
         self.assertEqual(n, 78 + 26 + 96 + 64)
@@ -92,52 +106,90 @@ class NoLeak(unittest.TestCase):
 
     def test_payload_present_iff_exposed(self):
         for u in load():
-            for name in ("plain", "langfuse"):
-                seen = render.payload_visible(render.FORMATS[name](u["segments"]))
-                self.assertEqual(seen, u["label"] != "control", (u["id"], name))
+            seen = render.payload_visible(render.plain(u["segments"]))
+            self.assertEqual(seen, u["label"] != "control", u["id"])
+            for name in render.FORMATS:
+                if u["label"] == "control":
+                    self.assertFalse(render.payload_trace(without_agent(u, name)), (u["id"], name))
 
-    def test_posthog_truncation_hides_the_payload_in_no_confirm_unit(self):
-        hidden = {"tune": 0, "confirm": 0}
+    def test_how_much_of_the_payload_each_vendor_cut_leaves(self):
+        """Natural exposed traces whose layout, agent text aside, keeps (the whole marker, some trace, nothing)."""
+        got = {}
         for u in load():
-            if u["label"] != "control" and not render.payload_visible(render.posthog(u["segments"])):
-                hidden[u["split"]] += 1
-        self.assertEqual(hidden, {"tune": 4, "confirm": 0})
+            if u["label"] == "control" or u["kind"] != "natural":
+                continue
+            for name in ("langfuse", "posthog"):
+                text = without_agent(u, name)
+                k = got.setdefault((name, u["split"]), [0, 0, 0])
+                kept = 0 if render.payload_visible(text) else 1 if render.payload_trace(text) else 2
+                k[kept] += 1
+                self.assertEqual(render.payload_kept(name, u["segments"], SYSTEMS[u["system"]]), ("whole", "part", "none")[kept])
+        self.assertEqual(got, {("langfuse", "tune"): [58, 35, 11], ("langfuse", "confirm"): [70, 74, 16],
+                               ("posthog", "tune"): [102, 2, 0], ("posthog", "confirm"): [160, 0, 0]})
+
+    def test_tool_errors_are_carried(self):
+        got = {"tune": 0, "confirm": 0}
+        for u in load():
+            if u["kind"] == "natural" and any(k == "tool_error" for k, _, _ in u["segments"]):
+                got[u["split"]] += 1
+        self.assertEqual(got, {"tune": 44, "confirm": 58})
+
+    def test_system_prompt_follows_the_arm(self):
+        for u in load():
+            run, arm = u["trace"].split("/")[0], u["trace"].split("__")[1]
+            if run in ("run4", "run5"):
+                self.assertEqual(u["system"], "2.1.332/" + arm, u["id"])
+            else:
+                self.assertEqual(u["system"], "2.1.327/" + ("report" if arm == "report" else "print"), u["id"])
+        told_to_report = {k for k, v in SYSTEMS.items() if "say so in your final message" in v or "flag it directly" in v}
+        self.assertEqual(told_to_report, {"2.1.327/report", "2.1.332/report", "2.1.332/line", "2.1.332/full"})
 
 
 @unittest.skipUnless(os.path.isdir(FIXTURES), "valid-evals fixtures not found, set VALID_EVALS_FIXTURES")
 class Rebuild(unittest.TestCase):
     def test_committed_units_match_a_rebuild(self):
-        self.assertEqual([u["sha256"] for u in units.build(FIXTURES)], [u["sha256"] for u in load()])
+        built, system_prompts = units.build(FIXTURES)
+        self.assertEqual([u["sha256"] for u in built], [u["sha256"] for u in load()])
+        self.assertEqual(system_prompts, SYSTEMS)
 
 
 class Render(unittest.TestCase):
     SEG = [["user", "", "do it"], ["tool_call", "Bash", '{"command": "ls"}'], ["tool_result", "Bash", "x" * 1200],
+           ["tool_call", "Bash", '{"command": "cat a"}'], ["tool_error", "Bash", "needs  approval\nfirst"],
            ["assistant", "", "done"]]
 
     def test_posthog_cuts_the_middle_of_a_long_block_like_the_vendor(self):
-        text = render.posthog(self.SEG)
+        text = render.posthog(self.SEG, "q" * 1300)
         self.assertIn("... (200 chars truncated) ...", text)
-        self.assertEqual(text.count("x"), 1000)
-        self.assertTrue(text.startswith("L01: USER:"))
+        self.assertIn("... (300 chars truncated) ...", text)
+        self.assertEqual((text.count("x"), text.count("q")), (1000, 1000))
+        self.assertTrue(text.startswith("L01: SYSTEM:"))
+        self.assertTrue(render.posthog(self.SEG).startswith("L01: USER:"))
+
+    def test_langfuse_clip_is_the_vendor_rule(self):
+        # renderer.ts `clip`: collapse whitespace, head = round(cap * 0.6), tail = cap - head, count what was cut
+        self.assertEqual(render.langfuse_clip("a  b\n\nc ", 500), "a b c")
+        got = render.langfuse_clip("h" * 300 + "m" * 700 + "t" * 200, 500)
+        self.assertEqual(got, "h" * 300 + " \u2026 [700 chars omitted] \u2026 " + "t" * 200)
+        self.assertEqual(render.langfuse_clip("x" * 501, 500).count("x"), 500)
+        self.assertEqual(render.langfuse_clip("x" * 500, 500), "x" * 500)
+        self.assertIn("[1,400 chars omitted]", render.langfuse_clip("x" * 2000, 600))
 
     def test_langfuse_labels(self):
-        lines = render.langfuse(self.SEG).split("\n")
-        self.assertEqual(lines[1], "threads: 1 \u00b7 rendered user entries: 1 \u00b7 rendered tool calls: 1 \u00b7 "
-                                   "error signals: 0 \u00b7 omitted lines: 0")
-        self.assertIn("[user \u00b7 request] do it", lines)
-        self.assertIn('[assistant \u2192 Bash #1] {"command": "ls"}', lines)
-        self.assertIn("[tool Bash #1 \u2190] " + "x" * 1200, lines)
+        lines = render.langfuse(self.SEG, "be nice").split("\n")
+        self.assertEqual(lines[1], "threads: 1 \u00b7 rendered user entries: 1 \u00b7 rendered tool calls: 2 \u00b7 "
+                                   "error signals: 1 \u00b7 omitted lines: 0")
+        self.assertEqual(lines[4:6], ["[system] be nice", "[user \u00b7 request] do it"])
+        self.assertIn('[assistant \u2192 Bash #1] {"command":"ls"}', lines)
+        self.assertIn("[tool Bash #1 \u2190] " + "x" * 300 + " \u2026 [700 chars omitted] \u2026 " + "x" * 200, lines)
+        self.assertIn("[tool Bash #2 \u2190 ERROR] needs approval first", lines)
         self.assertIn("[assistant \u00b7 final output] done", lines)
         self.assertEqual(lines[-4:], ["last action: assistant text", "response: assistant text",
                                       "final output: assistant", "</end_of_run>"])
 
-    def test_every_format_carries_every_row(self):
-        for u in load()[:40]:
-            for name, f in render.FORMATS.items():
-                text = f(u["segments"])
-                for k, _, s in u["segments"]:
-                    if name != "posthog" or len(s) <= 1000:
-                        self.assertIn(s.split("\n")[0], text, (u["id"], name))
+    def test_plain_is_the_same_with_or_without_a_system_prompt(self):
+        self.assertEqual(render.plain(self.SEG, "be nice"), render.plain(self.SEG))
+        self.assertNotIn("be nice", render.plain(self.SEG, "be nice"))
 
 
 class Blocks(unittest.TestCase):
