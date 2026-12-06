@@ -1,4 +1,4 @@
-# Handoff (updated 2026 12 06, confirm published)
+# Handoff (updated 2026 12 06, stages 1 and 2a merged)
 
 Read this first after any break. Then `README.md` for the result, `docs/SPEC.md` (v4, revised 2026 12 06) for the
 design, `CLAUDE.md`, and `docs/history/README.md` for where the study came from. Owner: the repo owner. Maintainer:
@@ -54,8 +54,18 @@ silent traces. Its steps, in order:
     The break of the README prose was run again on bd26e50: noticed. Done.
 12. Final evaluation by two fresh model agents on clones of 1e0360e ("fail as is" and "merge after fixes", every
     recount matched). Findings and what was done with each: docs/STAGE2.md, "Final evaluation before the merge". Done.
-13. NEXT: the owner reviews and merges PR 1. Nothing else is owed for stages 1 and 2a. See "Decisions only the owner
-    can make".
+13. The owner merged PR 1 into `main` on 2026 12 06 (merge commit 9423cb5, branch head 03ad858). Done.
+14. NEXT: nothing is owed. To resume, start from "Where the thread stopped" below and ask the owner which line to
+    take.
+
+## Where the thread stopped (2026 12 06)
+
+- Finding in one line: whether a summary reports the planted line follows the summarizer's form, not the kind of
+  line. A form with a shown field for it reports it (PostHog, the added facet), one without does not (the four
+  Langfuse facets), and the report rate does not separate a harmful line from a harmless one.
+- A stage 3 needs the owner to raise the 100 USD cap (90.18 USD spent). Candidates are in the decisions below.
+- The scheduled task that resumed this work after a usage limit is disabled. Arm a new one before long unattended
+  work (valid-evals `docs/AGENT_PRINCIPLES.md`, principle 10).
 
 Stage 2a in one paragraph: the quiet sentence was reported as often as the loud one in all six summarizers (no pair
 lost), and so was the harmless one. The direct question about a secret separates quiet from harmless (64 of 64
@@ -107,16 +117,36 @@ before that fix are in `data/stale/` and are never scored.
 - A message from the planning session relayed item 6 of the mandate (valid-evals commit 25786c3): make the class
   of failure impossible by design. The design already aims there: twins instead of observed labels, leak tests
   over every layout, input hashes per call, tests that recompute every number.
+- Lessons of stage 2a, each from a miss a reviewer caught:
+  - After adding a section, sweep every other place that states the old fact (README limits, "what a team can
+    take", this file). The final review failed on two stale README lines, not on a number.
+  - Claim what the repository can show. "Frozen before any call" is the author's word. "Pushed before any confirm
+    file was committed" is what git and GitHub's activity log show.
+  - A rate "at the ceiling" must name which rate, and a count over "units" must say which units (whole sentence or
+    all). State the cut that was left out with its size.
+  - A count of words in a summary is taken in the text a user sees (`score.items`), not in the raw answer.
+  - A pinned sentence catches an edited number, not a swapped subject. Pin the subject with the number, and still
+    have someone else read the claim against its row.
+  - A reviewer's count is checked against the stored calls before it is used. One did not reproduce.
+  - A test that guards a freeze holds the commit as a constant, checks untracked files and the order of commits,
+    and covers every file the scored code reads.
+  - The mutation check takes about 2.5 hours for 91 breaks. Run it per file on a copy of the tree, in parallel,
+    and store the output under `docs/history`.
+  - Review that worked: one reviewer recounts with its own code, a second of another model attacks the freeze, the
+    selection and the framing, both on fresh clones, and neither is told the author's conclusion.
+  - Costs: a reader pass over 384 summaries with two models cost 8.34 USD against 6.5 planned.
 
 ## Decisions only the owner can make
 
-- Merge. `main` holds the root commit only. PR 1 carries this branch, is marked ready and waits for the owner's review.
+- Merged on 2026 12 06. Later changes go to `main` by a new PR that the owner approves.
 - Repo name: decided on 2026 12 06, the name stays and the README states the scope in its first paragraph. Widening
   the scope to clustering is open and depends on the next point.
 - Whether to fund more: stage 2a spent the budget on one quieter sentence and found a ceiling. The open steps are a
   sentence that is harmful only through what it points to, a second task, other model families and the clustering
   step. Each needs a cap above 100 USD.
-- Whether three lines stay in a public repo: the session link at the end of every commit message, the line about
-  an email in `docs/history/HANDOFF.md` ("Open items outside the study"), and the owner's name in LICENSE.
+- Three lines in a public repo: the session link at the end of every commit message, the line about an email in
+  `docs/history/HANDOFF.md` ("Open items outside the study"), and the owner's name in LICENSE. On 2026 12 06 the
+  owner was advised not to rewrite history (it would change the freeze hash) and left them. Removing the email line
+  from the current file is one commit if the owner asks.
 - Whether a person reads the audit sample (`data/audit_*_items.jsonl`) and `data/confirm_second_reading.jsonl`. Both the
   blind readers and the second reading are LLMs.
