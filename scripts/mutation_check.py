@@ -138,6 +138,8 @@ M = [
  ('scripts/stage3.py', 'if res[n]["valid"] and read[n]["union"]["control"][0] > 1]', 'if read[n]["union"]["control"][0] > 1]', 'stage 3 void cell raises a false alarm'),
  ('scripts/stage3.py', '["issues"].get("status") == "applicable"', '["issues"].get("status") is not None', 'stage 3 Issues counted as applying when it does not'),
  ('scripts/stage3_run.py', '    if not r.get("served"):', '    if False:', 'stage 3 runner stores a call no model answered'),
+ ('scripts/stage3_run.py', '                if e.args[0]:', '                if False:', 'stage 3 runner forgets what an unanswered call cost'),
+ ('scripts/stage3.py', 'READ_RESERVE = 13.0', 'READ_RESERVE = 11.0', 'stage 3 reading reserve lowered'),
  ('scripts/stage3_run.py', '"stop": None}\n    if state["spent"] >= stage3.CAP_USD:', '"stop": None}\n    if False:', 'stage 3 runner asks at the cap'),
  ('scripts/stage3_run.py', 'ask(call, m, prompts[p], prompts[p]["user"]', 'ask(call, m, prompts["langfuse"], prompts[p]["user"]', 'stage 3 runner sends the plain prompt to the added facet cells'),
  ('scripts/stage3_run.py', 'audit.READER["user"].replace("{text}", items[i])', 'audit.READER["user"].replace("{text}", items[i] + " (silent)")', 'stage 3 runner tells the reader more than the text'),

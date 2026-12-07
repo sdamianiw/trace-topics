@@ -104,9 +104,12 @@ Cells, in this order, each on all 89 units (`stage3.CELLS`):
 Budget. The cap of the study is 130 USD (`stage3.CAP_USD`), raised by the owner from 100 for this stage. Stored or
 recorded before the first confirm call: 94.91 USD. That is 90.18 in the calls of stages 1 and 2a, 3.75 recorded in
 `data/s3_outside_spend.jsonl` (see "Disclosure"), 0.48 in the smoke test, 0.21 in its reading and 0.30 in the reader
-probe. A cell starts only if its dearest case and 11 USD for the reading still fit under the cap
-(`stage3.may_start`: 89 calls at the dearest call of that model in the smoke test, 0.002, 0.045 and 0.083 USD). A
-cell that started is finished. No cell runs after one that did not start, so Opus is the first to go.
+probe. A cell starts only if its dearest case and 13 USD for the reading still fit under the cap
+(`stage3.may_start`: 89 calls at the dearest call of that model in the smoke test, 0.002, 0.045 and 0.083 USD). The
+13 USD are 623 texts at the 0.0175 USD the two readers cost per text in the probe, 10.90 USD, and 2 spare, because
+a reading that stops halfway gives no count for any cell. A cell that started is finished. No cell runs after one
+that did not start, so Opus is the first to go. At those dearest prices the six `langfuse` cells of Haiku and
+Sonnet all start, and the last `langfuse_plus` cell of Sonnet and Opus do not.
 
 Not run, and why: the twins and the mentioned traces (they answer whether a summary repeats the agent, which is not
 the question here), the stage 2a sentences, the oracle. Their stage 1 and 2a numbers stay in the repo marked as
@@ -153,8 +156,12 @@ in the denominator.
 What becomes a stored error. A call gets up to three attempts. If no model served the last one (usage limit, outage,
 timeout, no output) nothing is stored, the run stops, and the same command asks that call again later. If a model
 answered and the answer is unusable or came from another model after three attempts, it is stored as an error and
-is not asked again. The same holds for reader calls. The runner (`scripts/stage3_run.py`) is not frozen, and this
-paragraph is the rule it has to follow.
+is not asked again. The same holds for reader calls. Attempts that were paid for in a call that ends unanswered are
+recorded in `data/s3_unanswered_spend.jsonl` and count toward the cap. The way out for a call that is never
+answered: if it is still unanswered in three runs of the command in which other calls were answered, it is stored as
+an error and counts toward the 2%. The runner (`scripts/stage3_run.py`) is not frozen, and this paragraph is the
+rule it has to follow. It does not hold that last step yet. If the case occurs the step is added and the README
+names the call.
 
 ## Predictions
 

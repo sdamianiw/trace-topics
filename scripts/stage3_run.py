@@ -51,7 +51,7 @@ def ask(call, model, prompt, message, cwd, good):
             r = call(model, prompt, message, cwd)
             cost += r["cost_usd"]
             if summarize.refused(r):
-                raise Stop()
+                raise Stop(cost)
             if good(r) and r["served"] == [model]:  # an answer served by another model is not this model's answer
                 break
             r["is_error"] = True
@@ -60,7 +60,7 @@ def ask(call, model, prompt, message, cwd, good):
         except Exception as e:  # no output or a timeout: retried
             r = {"is_error": True, "error": repr(e)[:300]}
     if not r.get("served"):
-        raise Stop()
+        raise Stop(cost)
     r["cost_usd"] = cost
     return r
 
@@ -76,8 +76,12 @@ def pool(jobs, work, out, root, workers):
             return
         try:
             row = work(job)
-        except Stop:
-            state["stop"] = "a call no model answered (usage limit, outage or timeout), run again later"
+        except Stop as e:
+            with lock:
+                state["stop"] = "a call no model answered (usage limit, outage or timeout), run again later"
+                if e.args[0]:  # attempts a model did answer before that: paid, so they count toward the cap
+                    with open(stage3.path("s3_unanswered_spend.jsonl", root), "a", encoding="ascii") as f:
+                        f.write(json.dumps({"cost_usd": e.args[0]}) + "\n")
             return
         with lock:
             with open(out, "a", encoding="ascii") as f:

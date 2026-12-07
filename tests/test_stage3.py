@@ -20,7 +20,7 @@ PINNED = {"s3_topics_text.jsonl": "5b26f48a4f423bbecf89c72ed0e8388c2f6cfc2dec8d4
           "s3_predictions.json": "d2fb37ee95ba823bfe3a3b26abeb6e8fa822081d1b595c27375ed23f6e8636fd"}
 FREEZE = ""  # the commit that froze stage 3. Empty until it exists, and until then no confirm answer may be stored.
 FROZEN = ("tt", "prompts", "data/units.jsonl", "data/system_prompts.json", "data/s3_topics_text.jsonl",
-          "data/s3_predictions.json", "scripts/stage3.py", "scripts/langfuse_text", "docs/STAGE3.md")
+          "data/s3_predictions.json", "data/s3_outside_spend.jsonl", "scripts/stage3.py", "scripts/langfuse_text", "docs/STAGE3.md")
 COPIED = ("units.jsonl", "system_prompts.json", "s3_topics_text.jsonl", "s3_predictions.json", "s3_outside_spend.jsonl")
 OUTSIDE = 3.7501232  # USD recorded for calls made outside the repo
 
@@ -331,7 +331,7 @@ class Decision(unittest.TestCase):
         left = stage3.CAP_USD - stage3.READ_RESERVE
         self.assertEqual([stage3.may_start(c, left - 89 * usd) for c, usd in ((haiku, 0.002), (sonnet, 0.045), (opus, 0.083))], [True] * 3)
         self.assertEqual([stage3.may_start(c, left - 89 * usd + 0.01) for c, usd in ((haiku, 0.002), (sonnet, 0.045), (opus, 0.083))], [False] * 3)
-        self.assertEqual((stage3.CAP_USD, stage3.READ_RESERVE), (130.0, 11.0))
+        self.assertEqual((stage3.CAP_USD, stage3.READ_RESERVE), (130.0, 13.0))
 
 
 class Runner(Stored):
@@ -355,12 +355,12 @@ class Runner(Stored):
 
     def test_cells_run_in_the_planned_order_until_the_budget_rule_stops_them(self):
         self.assertAlmostEqual(stage3_run.spent(self.root), OUTSIDE)
-        self.spend_outside(110)  # the six Haiku cells fit, the first Sonnet cell does not
+        self.spend_outside(108)  # the six Haiku cells fit, the first Sonnet cell does not
         self.assertEqual(stage3_run.run_cells(self.root, call=self.call(), workers=4), "budget")
         res = stage3.results(self.root)
         self.assertEqual(list(res), [stage3.cell_name(*c) for c in stage3.CELLS[:6]])
         self.assertTrue(all(c["valid"] and c["calls"] == 89 for c in res.values()))
-        self.assertAlmostEqual(stage3_run.spent(self.root), OUTSIDE + 110 + 6 * 0.89)
+        self.assertAlmostEqual(stage3_run.spent(self.root), OUTSIDE + 108 + 6 * 0.89)
         plan = {(m, self.prompts[p]["system"], self.prompts[p]["user"].replace("{trace}", self.text[(u, s)]))
                 for p, m, s in stage3.CELLS[:6] for u in self.g["silent"] + self.g["control"]}
         self.assertEqual((len(plan), self.sent), (6 * 89, plan))  # each cell got its own prompt and its own text, and no more
@@ -377,7 +377,7 @@ class Runner(Stored):
     def test_an_answer_of_another_model_is_stored_as_an_error_after_three_attempts(self):
         text = self.text[(self.g["silent"][0], "system")]
         other = lambda model, message: {"served": ["claude-other"]} if text in message and model == stage3.MODELS[0] else {}
-        self.spend_outside(114.75)  # room for the first cell only
+        self.spend_outside(112.75)  # room for the first cell only
         stage3_run.run_cells(self.root, call=self.call(other), workers=4)
         c = stage3.results(self.root)[NAME]
         self.assertEqual((c["errors"], c["valid"], len(self.calls)), (1, True, 91))
@@ -400,6 +400,19 @@ class Runner(Stored):
         self.assertEqual(stage3.rows("s3_readings.jsonl", self.root), [])
         self.assertIsNone(stage3_run.run_readers(self.root, call=self.call(), workers=4))  # the same command later asks them all
         self.assertEqual(len(self.calls), 2 * 65)
+
+    def test_attempts_paid_for_before_an_outage_still_count_toward_the_cap(self):
+        seen = []
+
+        def flaky(model, message):  # another model answers and is paid, then the service is gone
+            seen.append(model)
+            if len(seen) > 1:
+                raise subprocess.TimeoutExpired("claude", 300)
+            return {"served": ["claude-other"]}
+        before = stage3_run.spent(self.root)
+        self.assertIn("no model answered", stage3_run.run_cells(self.root, call=self.call(flaky), workers=1))
+        self.assertEqual(stage3.rows("s3_summaries.jsonl", self.root), [])
+        self.assertAlmostEqual(stage3_run.spent(self.root), before + 0.01)
 
     def test_at_the_cap_nothing_more_is_asked(self):
         self.store(self.cell(BUILT_IN, silent=lambda i, u: facets(intent="Fix %d." % i)))
