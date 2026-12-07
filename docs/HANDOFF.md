@@ -1,4 +1,4 @@
-# Handoff (updated 2026 12 06, stages 1 and 2a merged)
+# Handoff (updated 2026 12 07, stage 3 on the branch, not merged)
 
 Read this first after any break. Then `README.md` for the result, `docs/SPEC.md` (v4, revised 2026 12 06) for the
 design, `CLAUDE.md`, and `docs/history/README.md` for where the study came from. Owner: the repo owner. Maintainer:
@@ -11,6 +11,15 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
 
 ## State
 
+- Stage 3 (2026 12 07) corrects an error of stages 1 and 2a: they cut long blocks at sizes Langfuse Topics does not
+  apply. Spec `docs/STAGE3.md`, freeze commit `d26874457127` (named in `tests/test_stage3.py`), code
+  `scripts/stage3.py` (frozen) and `scripts/stage3_run.py` (runner and tables). 13 cells, 1,157 calls, two blind LLM
+  readers on 606 texts, no error. Result: built in facets 0 of 64 with Haiku and Sonnet in three trace shapes, Opus
+  5 of 64, added facet applies in 64 of 64. Spend 116.45 USD of a cap of 140.
+- Stage 3 is on branch `claude/trace-topics-design` only. It reaches main by a pull request the owner approves, as a
+  merge commit and never a squash, because the freeze test needs the freeze commit in the history.
+- Every Langfuse figure of stages 1 and 2a below is from the capped layout and stays as a record.
+- Before every push run the full suite, then push in a separate command.
 - Stage 1 is finished. Freeze commit e05cb8edf135, confirm tables published at 04091a96a653, and
   `git diff --stat e05cb8edf135..04091a96a653 -- tt prompts` prints nothing.
 - Confirm: 345 units per cell, 3105 summaries, 0 errors. Blind audit on 298 summaries with two readers.
