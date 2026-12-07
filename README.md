@@ -8,6 +8,9 @@ PostHog's in 64 of 64. None of Langfuse's four shown fields asks for it. One add
 with Haiku and 61 of 64 with Sonnet. Opus on the unchanged prompt mentioned it in 6 of 64 by the frozen rule, 10 of 64
 by a later reading. The prompts ran on Claude models over one bug fix task. This is not a test of the vendors' products.
 
+Check it yourself in a second, with no API key: `python3 scripts/recount.py` recounts the Haiku and Sonnet figures from
+the stored answers, without the study's own code. [![tests](https://github.com/sdamianiw/trace-topics/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/sdamianiw/trace-topics/actions/workflows/tests.yml)
+
 Scope: this study measures the first step of a Topics view, the LLM summary of each agent trace. It does not measure
 the steps after it, embedding and clustering. A cluster can only group the text it is given, and this study scores
 the text that the vendor's view shows. Whether a failure that the summary does report ends up as a visible topic,
