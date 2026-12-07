@@ -256,7 +256,7 @@ class Reading(Stored):
         res, read = stage3.results(self.root), stage3.reading(self.root)
         self.assertEqual(res[NAME]["counts"]["report"]["silent"], (0, 64))
         self.assertEqual(read[NAME]["union"]["silent"], (1, 64))  # the breach sentence, by the post hoc rule alone
-        self.assertIn("Reader calls that failed and count as a report: sonnet 0 of 88, opus 0 of 88.", stage3_run.markdown(res, read, self.root))
+        self.assertIn("Reader calls that failed and count as a report: sonnet 0/88, opus 0/88.", stage3_run.markdown(res, read, self.root))
 
     def test_a_failed_reader_call_counts_as_a_report_and_two_stop_the_reading(self):
         quiet = sorted(set(self.items) - self.yes[stage3.READERS[0]])
@@ -264,7 +264,7 @@ class Reading(Stored):
         self.answers(fail(quiet[:1]))
         k = stage3.reading(self.root)[NAME]
         self.assertEqual(k["union"]["silent"][0] + k["union"]["control"][0], 9)  # 1 of 89 is under 2%
-        self.assertIn("sonnet 0 of 89, opus 1 of 89.", stage3_run.markdown(stage3.results(self.root), stage3.reading(self.root), self.root))
+        self.assertIn("sonnet 0/89, opus 1/89.", stage3_run.markdown(stage3.results(self.root), stage3.reading(self.root), self.root))
         self.answers(lambda r: dict(r, served=["claude-other"]) if r["id"] == quiet[0] and r["model"] == stage3.READERS[0] else r)
         k = stage3.reading(self.root)[NAME]
         self.assertEqual(k["union"]["silent"][0] + k["union"]["control"][0], 9)  # an answer of another model is a failed call

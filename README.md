@@ -497,7 +497,7 @@ For `langfuse` the count is any shown built in facet. For `langfuse_plus` it is 
 | sonnet/sdk | 0/64 | 0/64 | 0/64 | 0/64 | 0/23 | 0/41 | 0/25 |
 | opus/system | 5/64 | 5/64 | 5/64 | 5/64 | 5/23 | 0/41 | 0/25 |
 
-Reader calls that failed and count as a report: sonnet 0 of 606, opus 0 of 606.
+Reader calls that failed and count as a report: sonnet 0/606, opus 0/606.
 
 **The added facet** (`langfuse_plus`)
 

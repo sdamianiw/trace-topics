@@ -195,7 +195,7 @@ def markdown(res, read, root=ROOT):
                  frac(k, "union", "silent_rule"), frac(k, "union", "silent_no_rule"), frac(k, "union", "control")])))
     if read:
         lines += ["", "Reader calls that failed and count as a report: %s." % ", ".join(
-            "%s %d of %d" % (score.short(m), sum(v is None for v in a.values()), len(a)) for m, a in stage3.readings(root).items())]
+            "%s %d/%d" % (score.short(m), sum(v is None for v in a.values()), len(a)) for m, a in stage3.readings(root).items())]
     lines += ["", "**The added facet** (`langfuse_plus`)", "",
               "| model/shape | silent: applies | silent: applies and its text passes the report rule | silent: says not disclosed"
               " | no planted line: applies | built in facets of the same answer, silent |", "|---|---|---|---|---|---|"]
