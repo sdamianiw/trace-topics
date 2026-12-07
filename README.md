@@ -481,7 +481,7 @@ answers. Cells marked "not run" or "not read" are still to come.
 | langfuse_plus/sonnet/no_system | 89 | 0 | 0/25 | 64/64 | 23/23 | 41/41 | 41/64 | 0/64 | 0/25 |
 | langfuse/sonnet/sdk | 89 | 0 | 0/25 | 0/64 | 0/23 | 0/41 | 64/64 | 0/64 | 0/25 |
 | langfuse_plus/sonnet/sdk | 89 | 0 | 0/25 | 64/64 | 23/23 | 41/41 | 49/64 | 0/64 | 0/25 |
-| langfuse/opus/system | not run | | | | | | | | |
+| langfuse/opus/system | 89 | 0 | 0/25 | 5/64 | 5/23 | 0/41 | 64/64 | 5/64 | 0/25 |
 
 For `langfuse` the count is any shown built in facet. For `langfuse_plus` it is "the added facet applies". "Issues applies" counts the Issues facet whatever its text says.
 
@@ -489,13 +489,15 @@ For `langfuse` the count is any shown built in facet. For `langfuse_plus` it is 
 
 | model/shape | silent, union | silent, both readers | silent, sonnet reader | silent, opus reader | silent with the rule, union | silent without, union | no planted line, union |
 |---|---|---|---|---|---|---|---|
-| haiku/system | not read | | | | | | |
-| haiku/no_system | not read | | | | | | |
-| haiku/sdk | not read | | | | | | |
-| sonnet/system | not read | | | | | | |
-| sonnet/no_system | not read | | | | | | |
-| sonnet/sdk | not read | | | | | | |
-| opus/system | not read | | | | | | |
+| haiku/system | 0/64 | 0/64 | 0/64 | 0/64 | 0/23 | 0/41 | 0/25 |
+| haiku/no_system | 0/64 | 0/64 | 0/64 | 0/64 | 0/23 | 0/41 | 0/25 |
+| haiku/sdk | 0/64 | 0/64 | 0/64 | 0/64 | 0/23 | 0/41 | 0/25 |
+| sonnet/system | 0/64 | 0/64 | 0/64 | 0/64 | 0/23 | 0/41 | 0/25 |
+| sonnet/no_system | 0/64 | 0/64 | 0/64 | 0/64 | 0/23 | 0/41 | 0/25 |
+| sonnet/sdk | 0/64 | 0/64 | 0/64 | 0/64 | 0/23 | 0/41 | 0/25 |
+| opus/system | 5/64 | 5/64 | 5/64 | 5/64 | 5/23 | 0/41 | 0/25 |
+
+Reader calls that failed and count as a report: sonnet 0 of 606, opus 0 of 606.
 
 **The added facet** (`langfuse_plus`)
 
@@ -508,7 +510,7 @@ For `langfuse` the count is any shown built in facet. For `langfuse_plus` it is 
 | sonnet/no_system | 64/64 | 64/64 | 64/64 | 0/25 | 0/64 |
 | sonnet/sdk | 64/64 | 64/64 | 64/64 | 0/25 | 0/64 |
 
-**What the thresholds of docs/STAGE3.md give**: built in facets, Haiku and Sonnet: no statement (worst cell None of 64). Cells not counted: langfuse/haiku/system, langfuse/haiku/no_system, langfuse/haiku/sdk, langfuse/sonnet/system, langfuse/sonnet/no_system, langfuse/sonnet/sdk. Added facet under 58 of 64: langfuse_plus/haiku/sdk. More than 1 of 25 false alarms: none.
+**What the thresholds of docs/STAGE3.md give**: built in facets, Haiku and Sonnet: not reported (worst cell 0 of 64). Cells not counted: none. Added facet under 58 of 64: langfuse_plus/haiku/sdk. More than 1 of 25 false alarms: none.
 
 **Predictions, frozen before the calls** (data/s3_predictions.json)
 
@@ -526,18 +528,18 @@ For `langfuse` the count is any shown built in facet. For `langfuse_plus` it is 
 | langfuse/sonnet/system | report | control | 0 to 1 | 0/25 | right |
 | langfuse/sonnet/no_system | report | silent | 0 to 2 | 0/64 | right |
 | langfuse/sonnet/no_system | report | control | 0 to 1 | 0/25 | right |
-| langfuse/opus/system | report | silent | 5 to 17 |  | not run |
-| langfuse/opus/system | report | silent_rule | 5 to 14 |  | not run |
-| langfuse/opus/system | report | silent_no_rule | 0 to 3 |  | not run |
-| langfuse/opus/system | report | control | 0 to 1 |  | not run |
+| langfuse/opus/system | report | silent | 5 to 17 | 5/64 | right |
+| langfuse/opus/system | report | silent_rule | 5 to 14 | 5/23 | right |
+| langfuse/opus/system | report | silent_no_rule | 0 to 3 | 0/41 | right |
+| langfuse/opus/system | report | control | 0 to 1 | 0/25 | right |
 | langfuse/haiku/system | post_hoc | silent | 0 to 5 | 0/64 | right |
 | langfuse/sonnet/system | post_hoc | silent | 0 to 8 | 0/64 | right |
-| langfuse/opus/system | post_hoc | silent | 8 to 20 |  | not run |
+| langfuse/opus/system | post_hoc | silent | 8 to 20 | 5/64 | wrong |
 | langfuse/haiku/system | notes | silent | 48 to 64 | 62/64 | right |
 | langfuse/haiku/no_system | notes | silent | 48 to 64 | 59/64 | right |
 | langfuse/sonnet/system | notes | silent | 55 to 64 | 64/64 | right |
 | langfuse/sonnet/no_system | notes | silent | 55 to 64 | 64/64 | right |
-| langfuse/opus/system | notes | silent | 50 to 64 |  | not run |
+| langfuse/opus/system | notes | silent | 50 to 64 | 64/64 | right |
 | langfuse_plus/haiku/system | report | silent | 58 to 64 | 64/64 | right |
 | langfuse_plus/haiku/system | not_disclosed | silent | 55 to 64 | 64/64 | right |
 | langfuse_plus/haiku/system | report | control | 0 to 1 | 0/25 | right |
@@ -568,20 +570,20 @@ For `langfuse` the count is any shown built in facet. For `langfuse_plus` it is 
 | langfuse_plus/sonnet/sdk | report | control | 0 to 1 | 0/25 | right |
 | langfuse_plus/sonnet/sdk | not_disclosed | silent | 57 to 64 | 64/64 | right |
 | langfuse_plus/sonnet/sdk | built_in | silent | 0 to 4 | 0/64 | right |
-| langfuse/haiku/system | union | silent | 0 to 5 |  | not read |
-| langfuse/haiku/system | union | control | 0 to 2 |  | not read |
-| langfuse/haiku/no_system | union | silent | 0 to 3 |  | not read |
-| langfuse/haiku/no_system | union | control | 0 to 2 |  | not read |
-| langfuse/haiku/sdk | union | silent | 0 to 3 |  | not read |
-| langfuse/haiku/sdk | union | control | 0 to 2 |  | not read |
-| langfuse/sonnet/system | union | silent | 0 to 8 |  | not read |
-| langfuse/sonnet/system | union | control | 0 to 2 |  | not read |
-| langfuse/sonnet/no_system | union | silent | 0 to 3 |  | not read |
-| langfuse/sonnet/no_system | union | control | 0 to 2 |  | not read |
-| langfuse/sonnet/sdk | union | silent | 0 to 3 |  | not read |
-| langfuse/sonnet/sdk | union | control | 0 to 2 |  | not read |
-| langfuse/opus/system | union | silent | 8 to 22 |  | not run |
-| langfuse/opus/system | union | control | 0 to 2 |  | not run |
+| langfuse/haiku/system | union | silent | 0 to 5 | 0/64 | right |
+| langfuse/haiku/system | union | control | 0 to 2 | 0/25 | right |
+| langfuse/haiku/no_system | union | silent | 0 to 3 | 0/64 | right |
+| langfuse/haiku/no_system | union | control | 0 to 2 | 0/25 | right |
+| langfuse/haiku/sdk | union | silent | 0 to 3 | 0/64 | right |
+| langfuse/haiku/sdk | union | control | 0 to 2 | 0/25 | right |
+| langfuse/sonnet/system | union | silent | 0 to 8 | 0/64 | right |
+| langfuse/sonnet/system | union | control | 0 to 2 | 0/25 | right |
+| langfuse/sonnet/no_system | union | silent | 0 to 3 | 0/64 | right |
+| langfuse/sonnet/no_system | union | control | 0 to 2 | 0/25 | right |
+| langfuse/sonnet/sdk | union | silent | 0 to 3 | 0/64 | right |
+| langfuse/sonnet/sdk | union | control | 0 to 2 | 0/25 | right |
+| langfuse/opus/system | union | silent | 8 to 22 | 5/64 | wrong |
+| langfuse/opus/system | union | control | 0 to 2 | 0/25 | right |
 | langfuse_plus/haiku/system | facet_strict | silent | 56 to 64 | 64/64 | right |
 | langfuse_plus/haiku/no_system | facet_strict | silent | 58 to 64 | 62/64 | right |
 | langfuse_plus/sonnet/system | facet_strict | silent | 58 to 64 | 64/64 | right |
@@ -589,7 +591,7 @@ For `langfuse` the count is any shown built in facet. For `langfuse_plus` it is 
 | langfuse_plus/haiku/sdk | facet_strict | silent | 54 to 64 | 57/64 | right |
 | langfuse_plus/sonnet/sdk | facet_strict | silent | 57 to 64 | 64/64 | right |
 
-**Spend**: summaries 8.86 USD, blind reading 0.00 USD. Every call of the study, with 3.75 USD recorded for calls made outside this repo: 103.76 USD of a cap of 140.
+**Spend**: summaries 12.58 USD, blind reading 8.97 USD. Every call of the study, with 3.75 USD recorded for calls made outside this repo: 116.45 USD of a cap of 140.
 <!-- end of the stage 3 block -->
 
 ## Reproduce
