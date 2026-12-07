@@ -7,7 +7,7 @@
 4. Fail closed. A failed call, an unparsable summary or a twin that fails its check never counts as a detection.
 5. Every number in the README is recomputed by a test from files in `data/`.
 6. Stdlib only. The one external program is the `claude` CLI, called by `tt/summarize.py` and through it by
-   `scripts/stage3.py`. `scripts/langfuse_text/` needs Node, runs by hand and is not part of the suite.
+   `scripts/stage3_run.py`. `scripts/langfuse_text/` needs Node, runs by hand and is not part of the suite.
 7. No employer, client or project names anywhere.
 8. Write for one reader who will act. Run `python3 scripts/prose_check.py FILE` on every public text.
 9. The suite must be green before a push: `python3 -m unittest discover -s tests`.

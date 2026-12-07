@@ -7,12 +7,17 @@ import json
 import sys
 
 
+KINDS = ("assistant", "tool_call", "tool_result", "tool_error")
+
+
 def stamp(i):
     return "2026-01-01T00:%02d:%02d.%03dZ" % (i // 60000, i // 1000 % 60, i % 1000)
 
 
 def observations(unit, system):
     seg = unit["segments"]
+    if not seg or seg[0][0] != "user" or any(k not in KINDS for k, _, _ in seg[1:]):
+        raise ValueError("unit does not start with the user's request or holds an unknown row")
     final = [t for k, _, t in seg if k == "assistant"][-1]
     out = [{"id": "span", "type": "SPAN", "name": "claude.conversation", "parent": None, "start": stamp(1),
             "end": stamp(len(seg) * 100 + 100), "input": {"prompt": seg[0][2], "system": system},
@@ -26,6 +31,8 @@ def observations(unit, system):
             else:
                 n += 1
                 block = {"type": "tool_use", "id": "toolu_%04d" % n, "name": tool, "input": json.loads(text)}
+                if json.dumps(block["input"], sort_keys=True) != text:
+                    raise ValueError("tool input does not round trip")
                 waiting.append(block)
             # the fixture's first turn holds the user message, every later one the literal {"content": "role"}
             out.append({"id": "gen-%04d" % i, "type": "GENERATION", "name": "claude.assistant.turn", "parent": "span",
@@ -34,13 +41,17 @@ def observations(unit, system):
                         "output": {"content": [block], "role": "assistant"}})
             first = False
         else:
-            call = next(c for c in waiting if c["name"] == tool)
+            call = next((c for c in waiting if c["name"] == tool), None)
+            if call is None:
+                raise ValueError("tool result without a call: %s" % tool)
             waiting.remove(call)
-            result = {"content": [{"type": "text", "text": text}]}
-            if kind == "tool_error":
-                result["is_error"] = True
+            # the fixture holds no failed tool. A failed span reaches Langfuse with level ERROR, an assumption here
             out.append({"id": "tool-%04d" % i, "type": "TOOL", "name": tool, "parent": "span", "start": stamp(t),
-                        "end": stamp(t + 50), "input": {"input": call["input"]}, "output": result})
+                        "end": stamp(t + 50), "input": {"input": call["input"]},
+                        "output": {"content": [{"type": "text", "text": text}]},
+                        "level": "ERROR" if kind == "tool_error" else "DEFAULT"})
+    if waiting:
+        raise ValueError("tool call without a result: %s" % waiting[0]["name"])
     return out
 
 
