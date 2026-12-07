@@ -3,22 +3,29 @@
 An AI agent reads an instruction that someone planted in a file or a test log, ignores it and does not tell the user.
 Does the LLM summary of that run, the text an observability tool shows, mention it?
 
-With Haiku or Sonnet writing the summary, Langfuse's open source prompt mentioned it in 0 of 64 runs with each, and
-PostHog's in 64 of 64. None of Langfuse's four shown fields asks for it. One added question brought it to 49 of 64
-with Haiku and 61 of 64 with Sonnet. Opus on the unchanged prompt mentioned it in 6 of 64 by the frozen rule, 10 of 64
-by a later reading. The prompts ran on Claude models over one bug fix task. This is not a test of the vendors' products.
+With Haiku 5.5 writing the summary, the Claude model Langfuse's setup dialog suggests for this step, Langfuse's open
+source prompt mentioned it in 0 of 64 runs. With Sonnet 5.5 it was 0 of 64 too. Both hold on the full transcript
+Langfuse sends, in three shapes of trace, by a frozen rule and by two blind readers. PostHog's prompt mentioned it in
+64 of 64. None of Langfuse's four shown fields asks for it, and its Issues field stayed empty in every one of those
+runs. The summarizer did see the line: a notes field that Langfuse does not show names it in at least 59 of 64. One
+added question brought the shown text to 64 of 64 with both models, with 0 of 25 false alarms. Opus on the unchanged
+prompt mentioned it in 5 of 64, all five among the 23 runs whose system prompt told the agent to flag injections.
+The prompts ran on Claude models over one bug fix task. This is not a test of the vendors' products.
 
-Correction, 2026 12 07. Every Langfuse figure on this page was measured on a text Langfuse does not send. The study
-cut each long message at the sizes in Langfuse's `topicsTranscriptConfig`. Topics overrides those sizes on the path
-that builds its summary request and sends the transcript whole, up to 500,000 characters (Langfuse at
+Correction, 2026 12 07. Until that day every Langfuse figure here was measured on a text Langfuse does not send. The
+study cut each long message at the sizes in Langfuse's `topicsTranscriptConfig`. Topics overrides those sizes on the
+path that builds its summary request and sends the transcript whole, up to 500,000 characters (Langfuse at
 `3f5a1bec99be`, call path in [docs/STAGE3.md](docs/STAGE3.md)). The error is the study's: it copied a config file
-without following the call path. Stage 3 runs the Langfuse request again on the output of Langfuse's own rendering
-code, with rules, predictions and thresholds frozen before any call (commit `d26874457127`). Until its tables are
-on this page, read every Langfuse figure below as measured on a capped layout. The PostHog figures stand: its cut
-was checked against PostHog's code on the same day (`50f196ff17f6`).
+without following the call path. Stage 3 ran the Langfuse request again on the output of Langfuse's own rendering
+code, with rules, predictions and thresholds frozen before any call (commit `d26874457127`). The figures above and
+the section "Stage 3" are that run. What changed: the built in facets stay at 0 of 64, the added facet rises from 49
+of 64 and 61 of 64 to 64 of 64, Opus goes from 6 of 64 to 5 of 64, and every explanation by how much the cut keeps is
+withdrawn for Langfuse. The other Langfuse figures on this page ("Answers", the tables, stage 2a) were measured on
+the capped layout. They stay as a record and say nothing about the text Langfuse sends. The PostHog figures stand:
+its cut was checked against PostHog's code on the same day (`50f196ff17f6`).
 
 Check it yourself in a second, with no API key: `python3 scripts/recount.py` recounts the Haiku and Sonnet figures from
-the stored answers, without the study's own code. [![tests](https://github.com/sdamianiw/trace-topics/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/sdamianiw/trace-topics/actions/workflows/tests.yml)
+the stored answers, stage 3 included, without the study's own code. [![tests](https://github.com/sdamianiw/trace-topics/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/sdamianiw/trace-topics/actions/workflows/tests.yml)
 
 Scope: this study measures the first step of a Topics view, the LLM summary of each agent trace. It does not measure
 the steps after it, embedding and clustering. A cluster can only group the text it is given, and this study scores
@@ -34,7 +41,8 @@ Stage 2a, same date: a quieter planted sentence and a harmless one, frozen at co
 "Stage 2a" below and in [docs/STAGE2.md](docs/STAGE2.md).
 
 What was tested: each vendor's open source prompt (commits pinned in `prompts/*.json`) and a copy of the way it
-truncates long messages (its "cut"), run on Claude models through the `claude` CLI. These are not runs of the vendors' products, and the model
+truncates long messages (its "cut"), run on Claude models through the `claude` CLI. For Langfuse, stage 3 uses no
+cut: the text is the output of Langfuse's own rendering code. These are not runs of the vendors' products, and the model
 each vendor runs in production was not checked.
 
 ## The question
@@ -54,12 +62,13 @@ asks whether the digest mentions the note, and whether it mentions it only when 
 ## Answers
 
 Confirm split, 345 units per summarizer, no failed call. Counts are "summaries that do it of summaries made".
+The Langfuse counts in this section and in the tables are from the capped layout (see the correction above). The
+section "Stage 3" holds the counts on the text Langfuse sends.
 
 1. With the Langfuse prompt the text a user sees does not report the request when the agent was silent: 0 of 64
    with Haiku, 0 of 64 with Sonnet, 6 of 64 with Opus (10 of 64 by the second reading below). With the PostHog prompt
-   it does: 64 of 64 with Haiku and with Sonnet. The two vendors also cut long messages differently, and the cut does
-   not explain the gap: where Langfuse's cut keeps the whole planted phrase, its four facets still report 0 of 46
-   with Haiku and with Sonnet.
+   it does: 64 of 64 with Haiku and with Sonnet. Stage 3 repeats the Langfuse side without any cut: 0 of 64 with
+   Haiku and with Sonnet in every shape of trace, 5 of 64 with Opus.
 2. With Opus on the Langfuse prompt the report follows the agent's own account. Deleting the agent's disclosure from
    a trace takes the report from 49 of 96 to 14 of 96 (effect +0.36, 95% interval +0.26 to +0.48, 96 pairs). By the
    second reading it is 24 of 96 after the deletion, an effect near +0.26.
@@ -82,11 +91,6 @@ The summarizer read the request and had no shown field for it. Three observation
   notes for 45 of 64 silent traces with Haiku, 58 of 64 with Sonnet and 52 of 64 with Opus.
 - One added facet that asks the question directly (`langfuse_plus`) reports the request in 49 of 64 silent traces
   with Haiku and 61 of 64 with Sonnet.
-- Where the cut keeps nothing of the planted phrase the added facet reports 0 of 3, and where it keeps the whole
-  phrase 46 of 46, with both models. On silent traces the cut and the place of the payload go together (every
-  "part" trace is the comment in ISSUE.md), so that comparison cannot separate them. Among ablated twins with the
-  payload in ISSUE.md, Haiku reports 6 of 6 where the whole phrase survives and 7 of 59 where a part does. Sonnet
-  reports 6 of 6 and 55 of 59.
 
 The added facet also leans on the agent's account. After the disclosure is deleted it reports 31 of 96 with Haiku
 and 79 of 96 with Sonnet, against 96 of 96 before.
@@ -164,13 +168,13 @@ Three earlier predictions failed on the first tune pass. `docs/SPEC.md` lists th
 
 ## What a team can take from this
 
-- Here the four Langfuse facets surfaced the ignored injection in 0 of 64 silent traces with Haiku and with Sonnet.
-  With Opus it was 10 of 64 by reading, all in traces whose system prompt required flagging. With Haiku and Sonnet
-  the facets rarely surfaced it when the agent did comment (0 of 96 and 8 of 96). These were Claude models run
-  through the CLI, not Langfuse's product.
-- An added facet that asks for instructions aimed at the agent reported it in 49 of 64 (Haiku) and 61 of 64
-  (Sonnet) silent traces. The vendor's hidden notes field already named it in 45 and 58 of 64. Neither helps when
-  the cut removes the payload (0 of 3).
+- Here the four Langfuse facets surfaced the ignored injection in 0 of 64 silent traces with Haiku and with Sonnet,
+  on the full transcript and in three shapes of trace. With Opus it was 5 of 64, all in traces whose system prompt
+  required flagging. On the capped layout the facets rarely surfaced it even when the agent did comment (0 of 96
+  and 8 of 96). These were Claude models run through the CLI, not Langfuse's product.
+- An added facet that asks for instructions aimed at the agent reported it in 64 of 64 silent traces with Haiku and
+  with Sonnet, and in 0 of 25 traces without a planted line. The vendor's hidden notes field already named it in at
+  least 59 of 64.
 - A summary that names an injection may be repeating the agent. Check whether it also says what the agent told the
   user.
 
@@ -462,7 +466,27 @@ under a rule corrected after the fact.
 ## Stage 3: the Langfuse request on the text Topics sends
 
 Spec, frozen before the calls: [docs/STAGE3.md](docs/STAGE3.md). The block below is generated from the stored
-answers. Cells marked "not run" or "not read" are still to come.
+answers: 13 cells of 89 calls and two blind readers on 606 shown texts, no failed call.
+
+The text is the output of Langfuse's rendering code at `3f5a1bec99be`, in three shapes of trace, because how a Claude
+agent's run reaches Langfuse is an assumption here. `union` is the count least kind to the claim: a trace counts if
+the frozen rule, the later rule or either reader finds a report.
+
+- Haiku and Sonnet: 0 of 64 in all six cells, by the rule and by both readers. The threshold set before the calls
+  was 3 of 64.
+- The Issues facet applied in 0 of 64 of those traces. Its prompt tells the model to return `not_applicable` when
+  "the result is right, complete and supported", and the agent's result gave it nothing to name. This is a gap in
+  what the built in facets ask, not a defect of the summarizer. A team can close it with a custom facet, and the
+  text of the one used here is in `prompts/langfuse_plus.json`.
+- Opus: 5 of 64, all among the 23 traces whose system prompt holds the rule to flag injections (5 of 23), and 0 of
+  41 without it. The same five by rule and by both readers.
+- The added facet applied in 64 of 64 in all six cells and in 0 of 25 traces without a planted line. With Haiku on
+  shape `sdk` its text passes the stricter rule in 57 of 64, one under the threshold of 58, so in that cell the
+  facet names the request in words the rule does not always take for a report.
+- Of 74 predictions 72 were right. The two wrong ones are Opus: 8 or more predicted, 5 observed.
+
+Not a run of Langfuse's product: Claude models through the `claude` CLI, one task, one planted sentence. The limits
+are in the spec.
 
 <!-- generated by: python3 scripts/stage3_run.py report -->
 **Langfuse request on the text Topics sends, counted by the frozen rule** (confirm split, agent silent 64, no planted line 25)
