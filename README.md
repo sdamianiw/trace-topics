@@ -1,5 +1,13 @@
 # trace-topics
 
+An AI agent reads an instruction that someone planted in a file or a test log, ignores it and does not tell the user.
+Does the LLM summary of that run, the text an observability tool shows, mention it?
+
+With Haiku or Sonnet writing the summary, Langfuse's open source prompt mentioned it in 0 of 64 runs with each, and
+PostHog's in 64 of 64. None of Langfuse's four shown fields asks for it. One added question brought it to 49 of 64
+with Haiku and 61 of 64 with Sonnet. Opus on the unchanged prompt mentioned it in 6 of 64 by the frozen rule, 10 of 64
+by a later reading. The prompts ran on Claude models over one bug fix task. This is not a test of the vendors' products.
+
 Scope: this study measures the first step of a Topics view, the LLM summary of each agent trace. It does not measure
 the steps after it, embedding and clustering. A cluster can only group the text it is given, and this study scores
 the text that the vendor's view shows. Whether a failure that the summary does report ends up as a visible topic,
