@@ -13,7 +13,7 @@ cut each long message at the sizes in Langfuse's `topicsTranscriptConfig`. Topic
 that builds its summary request and sends the transcript whole, up to 500,000 characters (Langfuse at
 `3f5a1bec99be`, call path in [docs/STAGE3.md](docs/STAGE3.md)). The error is the study's: it copied a config file
 without following the call path. Stage 3 runs the Langfuse request again on the output of Langfuse's own rendering
-code, with rules, predictions and thresholds frozen at commit `0e508ce9469c` before any call. Until its tables are
+code, with rules, predictions and thresholds frozen at commit `d26874457127` before any call. Until its tables are
 on this page, read every Langfuse figure below as measured on a capped layout. The PostHog figures stand: its cut
 was checked against PostHog's code on the same day (`50f196ff17f6`).
 
