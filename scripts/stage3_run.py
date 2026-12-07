@@ -97,7 +97,7 @@ def pool(jobs, work, out, root, workers):
     return state["stop"]
 
 
-def run_cells(root=ROOT, smoke=False, call=summarize.call, workers=6):
+def run_cells(root=ROOT, smoke=False, call=summarize.call, workers=6, limit=None):
     """The planned cells in their order. A cell that was started is finished first. A new cell starts only if the
     budget rule allows, and no later cell runs after one that did not start. Returns why it stopped, or None."""
     name = "s3_smoke.jsonl" if smoke else "s3_summaries.jsonl"
@@ -112,7 +112,7 @@ def run_cells(root=ROOT, smoke=False, call=summarize.call, workers=6):
         done.add((r["unit"], r["prompt"], r["model"], r["shape"]))
     version = subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip() if call is summarize.call else "stub"
     cwd = tempfile.mkdtemp(prefix="tt_empty_")
-    for cell in stage3.CELLS:
+    for cell in stage3.CELLS[:limit]:  # `limit` stops after the first cells of the plan, to split a run over days
         p, m, s = cell
         jobs = [u for u in todo if (u, p, m, s) not in done]
         if not jobs:
@@ -241,10 +241,12 @@ def main():
     a.add_argument("--smoke", action="store_true")
     a.add_argument("--workers", type=int, default=6)
     a.add_argument("--write")
+    a.add_argument("--cells", type=int, help="with `cells`: only the first N cells of the plan")
     a = a.parse_args()
     if a.command == "report":
         return write(a.write, block()) if a.write else print(block())
-    why = (run_cells if a.command == "cells" else run_readers)(smoke=a.smoke, workers=a.workers)
+    why = (run_cells(smoke=a.smoke, workers=a.workers, limit=a.cells) if a.command == "cells"
+           else run_readers(smoke=a.smoke, workers=a.workers))
     if why:
         raise SystemExit("stopped: " + why)
 

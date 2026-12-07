@@ -101,15 +101,16 @@ Cells, in this order, each on all 89 units (`stage3.CELLS`):
 13 cells, 1,157 calls. Then the blind reading: two readers on the shown text of every `langfuse` answer, at most
 623 texts.
 
-Budget. The cap of the study is 130 USD (`stage3.CAP_USD`), raised by the owner from 100 for this stage. Stored or
+Budget. The cap of the study is 140 USD (`stage3.CAP_USD`). The owner raised it from 100 for this stage, to 130 and
+then to 140 on 2026 12 07, both before any confirm call. Stored or
 recorded before the first confirm call: 94.91 USD. That is 90.18 in the calls of stages 1 and 2a, 3.75 recorded in
 `data/s3_outside_spend.jsonl` (see "Disclosure"), 0.48 in the smoke test, 0.21 in its reading and 0.30 in the reader
 probe. A cell starts only if its dearest case and 13 USD for the reading still fit under the cap
 (`stage3.may_start`: 89 calls at the dearest call of that model in the smoke test, 0.002, 0.045 and 0.083 USD). The
 13 USD are 623 texts at the 0.0175 USD the two readers cost per text in the probe, 10.90 USD, and 2 spare, because
 a reading that stops halfway gives no count for any cell. A cell that started is finished. No cell runs after one
-that did not start, so Opus is the first to go. At those dearest prices the six `langfuse` cells of Haiku and
-Sonnet all start, and the last `langfuse_plus` cell of Sonnet and Opus do not.
+that did not start, so Opus is the first to go. At those dearest prices the twelve cells of Haiku and Sonnet all
+start and Opus does not. At the mean prices of the smoke test Opus starts too.
 
 Not run, and why: the twins and the mentioned traces (they answer whether a summary repeats the agent, which is not
 the question here), the stage 2a sentences, the oracle. Their stage 1 and 2a numbers stay in the repo marked as

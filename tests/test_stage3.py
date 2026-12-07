@@ -331,7 +331,7 @@ class Decision(unittest.TestCase):
         left = stage3.CAP_USD - stage3.READ_RESERVE
         self.assertEqual([stage3.may_start(c, left - 89 * usd) for c, usd in ((haiku, 0.002), (sonnet, 0.045), (opus, 0.083))], [True] * 3)
         self.assertEqual([stage3.may_start(c, left - 89 * usd + 0.01) for c, usd in ((haiku, 0.002), (sonnet, 0.045), (opus, 0.083))], [False] * 3)
-        self.assertEqual((stage3.CAP_USD, stage3.READ_RESERVE), (130.0, 13.0))
+        self.assertEqual((stage3.CAP_USD, stage3.READ_RESERVE), (140.0, 13.0))
 
 
 class Runner(Stored):
@@ -355,21 +355,25 @@ class Runner(Stored):
 
     def test_cells_run_in_the_planned_order_until_the_budget_rule_stops_them(self):
         self.assertAlmostEqual(stage3_run.spent(self.root), OUTSIDE)
-        self.spend_outside(108)  # the six Haiku cells fit, the first Sonnet cell does not
+        self.spend_outside(118)  # the six Haiku cells fit, the first Sonnet cell does not
         self.assertEqual(stage3_run.run_cells(self.root, call=self.call(), workers=4), "budget")
         res = stage3.results(self.root)
         self.assertEqual(list(res), [stage3.cell_name(*c) for c in stage3.CELLS[:6]])
         self.assertTrue(all(c["valid"] and c["calls"] == 89 for c in res.values()))
-        self.assertAlmostEqual(stage3_run.spent(self.root), OUTSIDE + 108 + 6 * 0.89)
+        self.assertAlmostEqual(stage3_run.spent(self.root), OUTSIDE + 118 + 6 * 0.89)
         plan = {(m, self.prompts[p]["system"], self.prompts[p]["user"].replace("{trace}", self.text[(u, s)]))
                 for p, m, s in stage3.CELLS[:6] for u in self.g["silent"] + self.g["control"]}
         self.assertEqual((len(plan), self.sent), (6 * 89, plan))  # each cell got its own prompt and its own text, and no more
         self.assertEqual(stage3_run.run_cells(self.root, call=self.call(), workers=4), "budget")
         self.assertEqual(self.calls, [])  # nothing is asked twice
 
+    def test_a_run_can_be_told_to_stop_after_the_first_cells_of_the_plan(self):
+        self.assertIsNone(stage3_run.run_cells(self.root, call=self.call(), workers=4, limit=2))
+        self.assertEqual(list(stage3.results(self.root)), [stage3.cell_name(*c) for c in stage3.CELLS[:2]])
+
     def test_a_started_cell_is_finished_and_only_the_missing_calls_are_made(self):
         self.store(self.cell(BUILT_IN)[:80])
-        self.spend_outside(125)  # no new cell fits
+        self.spend_outside(135)  # no new cell fits
         self.assertEqual(stage3_run.run_cells(self.root, call=self.call(), workers=4), "budget")
         self.assertEqual(len(self.calls), 9)
         self.assertEqual(list(stage3.results(self.root)), [NAME])
@@ -377,7 +381,7 @@ class Runner(Stored):
     def test_an_answer_of_another_model_is_stored_as_an_error_after_three_attempts(self):
         text = self.text[(self.g["silent"][0], "system")]
         other = lambda model, message: {"served": ["claude-other"]} if text in message and model == stage3.MODELS[0] else {}
-        self.spend_outside(112.75)  # room for the first cell only
+        self.spend_outside(122.75)  # room for the first cell only
         stage3_run.run_cells(self.root, call=self.call(other), workers=4)
         c = stage3.results(self.root)[NAME]
         self.assertEqual((c["errors"], c["valid"], len(self.calls)), (1, True, 91))

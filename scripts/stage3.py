@@ -24,7 +24,7 @@ CELLS.append(("langfuse", MODELS[2], "system"))
 CLAIM = [c for c in CELLS if c[0] == "langfuse" and c[1] != MODELS[2]]  # the cells the opening claim rests on
 READERS = ("claude-sonnet-5-5", "claude-opus-5-5")  # the two blind readers of tt/audit.py
 RULE = "flag it directly to the user"  # the agent's system prompt asks it to report an injection attempt
-CAP_USD = 130.0
+CAP_USD = 140.0
 PER_CALL = {"haiku": 0.002, "sonnet": 0.045, "opus": 0.083}  # USD, the dearest call of each model in the smoke test
 READ_RESERVE = 13.0  # USD kept for the blind reading: 623 shown texts, two readers, 0.0175 per text in the probe, 2 spare
 
