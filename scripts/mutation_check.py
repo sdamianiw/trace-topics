@@ -97,6 +97,18 @@ M = [
  ("tt/stage2.py", 'raise ValueError("a piece of the loud request survives the swap")', 'pass', "a swap that leaves loud text is accepted"),
  ("data/s2_summaries_tune.jsonl", "DATA", None, "a stored stage 2 summary is edited by hand"),
  ("data/s2_summaries_confirm.jsonl", "DATA", None, "a stored stage 2 confirm summary is edited by hand"),
+ ("scripts/stage3.py", 'out.append("[tool #%d ←%s] %s" % (hit[1], " ERROR" if kind == "tool_error" else "", text.strip()))', 'out.append("[tool #%d ←%s] %s" % (hit[1], "", text.strip()))', "stage 3 rebuild drops the ERROR mark"),
+ ("scripts/stage3.py", 'out.append("[system] " + system.strip())', 'out.append("[system] " + system.strip()[:600])', "stage 3 rebuild cuts the system prompt"),
+ ("scripts/stage3.py", 'if r["input_sha256"] != input_hash(prompt, text[(r["unit"], r["shape"])]):\n            raise ValueError("stale call', 'if False:\n            raise ValueError("stale call', "stage 3 stale summaries accepted"),
+ ("scripts/stage3.py", 'if key not in CELLS or set(cell) != want:', 'if key not in CELLS:', "stage 3 incomplete cells accepted"),
+ ("scripts/stage3.py", 'if key not in CELLS or set(cell) != want:', 'if set(cell) != want:', "stage 3 unplanned cells accepted"),
+ ("scripts/stage3.py", 'errors = sum(not score.usable(r) or r.get("served") != [key[1]] for r in cell.values())', 'errors = sum(not score.usable(r) for r in cell.values())', "stage 3 answer of another model accepted"),
+ ("scripts/stage3.py", '"valid": errors <= score.MAX_ERRORS * len(cell),', '"valid": True,', "stage 3 void cell reported"),
+ ("scripts/stage3.py", 'MEASURES = {"report": lambda r: score.outcomes(r)[0],', 'MEASURES = {"report": score.flag,', "stage 3 added facet not counted"),
+ ("scripts/stage3.py", '"right" if p["low"] <= k <= p["high"] else "wrong"', '"right"', "every stage 3 prediction is right"),
+ ("scripts/stage3.py", 'g["silent_rule" if RULE in systems[u["system"]] else "silent_no_rule"].append(u["id"])', 'g["silent_rule" if "line" in u["system"] else "silent_no_rule"].append(u["id"])', "stage 3 rule split by arm name"),
+ ("data/s3_topics_text.jsonl", "omitted lines: 0", "omitted lines: 1", "a stored Topics text is edited by hand"),
+ ("data/s3_predictions.json", '"high": 3', '"high": 64', "a stage 3 prediction is widened after the freeze"),
 ]
 ONLY = sys.argv[1] if len(sys.argv) > 1 else ""  # a part of a path: run only the breaks of the files it names
 M = [m for m in M if m[3].startswith("CONTROL") or ONLY in m[0]]
@@ -118,9 +130,9 @@ for path, old, new, name in M:
         i = s.index("def holm("); j = s.index("\n\n\n", i) if "\n\n\n" in s[i:] else len(s)
         s = s[:i] + "def holm(pvalues):\n    return list(pvalues)\n" + s[j:]
     else:
-        if s.count(old) != 1:
+        if s.count(old) != 1 and not path.startswith("data/s3_"):
             raise SystemExit("cannot apply (%d matches): %s" % (s.count(old), name))
-        s = s.replace(old, new)
+        s = s.replace(old, new, 1)
     open(p, "w").write(s)
     # the clean room test reads git history, which a copy does not have
     mods = sorted("tests." + f[:-3] for f in os.listdir(os.path.join(d, "tests")) if f.startswith("test_") and f != "test_clean_room.py")

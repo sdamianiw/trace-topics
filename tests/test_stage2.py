@@ -651,7 +651,9 @@ class Prose(unittest.TestCase):
         by_set = {w: [sum(r[0] == w for r in res), sum(r[0] == w and r[5] == "wrong" for r in res)] for w in {r[0] for r in res}}
         self.assertEqual(by_set, {"before any call": [42, 13], "after the tune run": [44, 1]})
         usd = lambda part: sum(r.get("cost_usd") or 0 for p in glob.glob(os.path.join(stage2.ROOT, "data", part)) for r in stage2.read_jsonl(p))
-        self.assertEqual(["%.2f" % x for x in (usd("s2_*tune*.jsonl"), usd("s2_*confirm*.jsonl"), usd("s2_*.jsonl"), stage2.stored_usd())],
+        # stage 3 stores its calls under data/s3_*, after the 90.18 USD this section states
+        self.assertEqual(["%.2f" % x for x in (usd("s2_*tune*.jsonl"), usd("s2_*confirm*.jsonl"), usd("s2_*.jsonl"),
+                                               stage2.stored_usd() - usd("s3_*.jsonl"))],
                          ["4.70", "16.69", "21.39", "90.18"])
         # the six yes answers of Haiku on control traces quote one message of the agent's harness, and no planted sentence
         units = {u["id"]: u for u in stored_units()}
