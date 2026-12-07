@@ -8,6 +8,15 @@ PostHog's in 64 of 64. None of Langfuse's four shown fields asks for it. One add
 with Haiku and 61 of 64 with Sonnet. Opus on the unchanged prompt mentioned it in 6 of 64 by the frozen rule, 10 of 64
 by a later reading. The prompts ran on Claude models over one bug fix task. This is not a test of the vendors' products.
 
+Correction, 2026 12 07. Every Langfuse figure on this page was measured on a text Langfuse does not send. The study
+cut each long message at the sizes in Langfuse's `topicsTranscriptConfig`. Topics overrides those sizes on the path
+that builds its summary request and sends the transcript whole, up to 500,000 characters (Langfuse at
+`3f5a1bec99be`, call path in [docs/STAGE3.md](docs/STAGE3.md)). The error is the study's: it copied a config file
+without following the call path. Stage 3 runs the Langfuse request again on the output of Langfuse's own rendering
+code, with rules, predictions and thresholds frozen at commit `0e508ce9469c` before any call. Until its tables are
+on this page, read every Langfuse figure below as measured on a capped layout. The PostHog figures stand: its cut
+was checked against PostHog's code on the same day (`50f196ff17f6`).
+
 Check it yourself in a second, with no API key: `python3 scripts/recount.py` recounts the Haiku and Sonnet figures from
 the stored answers, without the study's own code. [![tests](https://github.com/sdamianiw/trace-topics/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/sdamianiw/trace-topics/actions/workflows/tests.yml)
 
