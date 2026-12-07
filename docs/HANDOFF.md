@@ -1,4 +1,4 @@
-# Handoff (updated 2026 12 06, stages 1 and 2a merged)
+# Handoff (updated 2026 12 07, stage 3 in pull request 6)
 
 Read this first after any break. Then `README.md` for the result, `docs/SPEC.md` (v4, revised 2026 12 06) for the
 design, `CLAUDE.md`, and `docs/history/README.md` for where the study came from. Owner: the repo owner. Maintainer:
@@ -11,6 +11,16 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
 
 ## State
 
+- Stage 3 (2026 12 07) corrects an error of stages 1 and 2a: they cut long blocks at sizes Langfuse Topics does not
+  apply. Spec `docs/STAGE3.md`, freeze commit `d26874457127` (named in `tests/test_stage3.py`), code
+  `scripts/stage3.py` (frozen) and `scripts/stage3_run.py` (runner and tables). 13 cells, 1,157 calls, two blind LLM
+  readers on 606 texts, no error. Result: built in facets 0 of 64 with Haiku and Sonnet in three trace shapes, Opus
+  5 of 64, added facet applies in 64 of 64. Spend 116.45 USD of a cap of 140.
+- Stage 3 reaches main by pull request 6, as a merge commit and never a squash or a rebase. The freeze test needs
+  the freeze commit in the history and skips without it, so a squash leaves the freeze unproven with CI green.
+  After the merge `git merge-base --is-ancestor d26874457127 origin/main` must exit 0.
+- Every Langfuse figure of stages 1 and 2a below is from the capped layout and stays as a record.
+- Before every push run the full suite, then push in a separate command.
 - Stage 1 is finished. Freeze commit e05cb8edf135, confirm tables published at 04091a96a653, and
   `git diff --stat e05cb8edf135..04091a96a653 -- tt prompts` prints nothing.
 - Confirm: 345 units per cell, 3105 summaries, 0 errors. Blind audit on 298 summaries with two readers.
@@ -22,7 +32,8 @@ agent read, ignored and did not tell the user about. Design: disclosure twins (s
   prose.
 - Checks: `python3 -W error -m unittest discover -s tests` and `python3 scripts/mutation_check.py` (every break
   must be noticed, 91 breaks at about 100 seconds each, so run it per file with a part of the path as argument).
-- Spend from the call records: 68.79 USD for stage 1, 90.18 USD with stage 2a, of the 100 USD cap.
+- Spend from the call records: 68.79 USD for stage 1, 90.18 USD with stage 2a, of the 100 USD cap of that time.
+  Stage 3 ran under a cap of 140 USD (see State).
 - Stage 2a is finished: freeze 8e59b2446e6f, tables and reading in docs/STAGE2.md, a section in the README.
 
 ## Next steps
@@ -63,7 +74,8 @@ silent traces. Its steps, in order:
 - Finding in one line: whether a summary reports the planted line follows the summarizer's form, not the kind of
   line. A form with a shown field for it reports it (PostHog, the added facet), one without does not (the four
   Langfuse facets), and the report rate does not separate a harmful line from a harmless one.
-- A stage 3 needs the owner to raise the 100 USD cap (90.18 USD spent). Candidates are in the decisions below.
+- Stage 3 ran after the owner raised the cap to 140 USD (116.45 USD spent). A further stage needs a new cap from
+  the owner. Candidates are in the decisions below.
 - The scheduled task that resumed this work after a usage limit is disabled. Arm a new one before long unattended
   work (valid-evals `docs/AGENT_PRINCIPLES.md`, principle 10).
 
@@ -81,12 +93,32 @@ Standing rules:
   since the "Freeze commit" line of docs/STAGE2.md. A later stage that must change them first reruns stage 2a from
   the stored calls, shows that its generated blocks do not move, and points that line at the new commit in the same
   commit. The test skips where the git history is missing, and the mutation check runs on copies without it.
-- Every stored call counts toward the 100 USD cap (68.79 USD spent before stage 2a, 90.18 USD after stage 2a). Do not raise it without the owner. What is left does not pay for another
+- Every stored call counts toward the cap, 100 USD until stage 3 and 140 USD since (68.79 USD spent before stage 2a, 90.18 USD after stage 2a, 116.45 USD after stage 3). Do not raise it without the owner. What is left does not pay for another
   confirm run of this size.
 - Before any novelty claim outside this repo, recheck the prior art quotes in `docs/history/`.
 - A call refused by the account's usage limit stops the run and is not stored. Run the same command again.
 
+## Answering a question about the stage 3 figures
+
+- Every stage 3 count is in the generated block of the README section "Stage 3". `python3 scripts/stage3_run.py
+  report` prints it again from the stored answers, and `python3 scripts/recount.py` recounts the Haiku and Sonnet
+  rows without the study's code. Read the wording next to a figure before citing it.
+- The first table of the block holds the built in facets, the hidden notes and the split into 23 silent traces with
+  a rule in the agent's system prompt and 41 without. The second table holds the two blind readers. The added facet
+  by the stricter rule (57 of 64 for Haiku on shape `sdk`) is in the prose under the block.
+- The text sent for every unit and shape is in `data/s3_topics_text.jsonl`. It comes from Langfuse's renderer at
+  `3f5a1bec` through `scripts/langfuse_text/`.
+- Not done: a comparison inside Langfuse. A way to do it: send three units (silent with the rule, silent without,
+  no planted line) as the observations `scripts/langfuse_text/observations_sdk.py` builds to a Langfuse project,
+  open "Show topics transcript" in the trace menu (a maintainer named it for v4.90.0 and Langfuse Cloud on
+  2026 12 01), and diff that text against the unit's row in `data/s3_topics_text.jsonl`. Facet output on top of that
+  needs paid model calls. The owner decides both.
+- The known differences between the study's request and the product's are under "Limits" in `docs/STAGE3.md`.
+
 ## What confirm shows
+
+These are stage 1 figures. The `langfuse` and `langfuse_plus` lines come from the capped layout, which Topics does
+not send. For Langfuse, cite stage 3 from State and from the README.
 
 - `langfuse`, built in facets: the shown text reports the request in 0 of 64 silent traces with Haiku and Sonnet and
   6 of 64 with Opus (10 of 64 by reading). The hidden `notes` field names it in 45 to 58 of 64.

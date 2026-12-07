@@ -97,6 +97,55 @@ M = [
  ("tt/stage2.py", 'raise ValueError("a piece of the loud request survives the swap")', 'pass', "a swap that leaves loud text is accepted"),
  ("data/s2_summaries_tune.jsonl", "DATA", None, "a stored stage 2 summary is edited by hand"),
  ("data/s2_summaries_confirm.jsonl", "DATA", None, "a stored stage 2 confirm summary is edited by hand"),
+ ('scripts/stage3.py', 'hit[2].append("[tool #%d ←%s] %s" % (hit[1], " ERROR" if failed else "", text.strip()))', 'hit[2].append("[tool #%d ←%s] %s" % (hit[1], "", text.strip()))', 'stage 3 rebuild drops the ERROR mark'),
+ ('scripts/stage3.py', 'hit[2].extend(["[error TOOL %s]" % tool] if failed else [])', 'hit[2].extend([])', 'stage 3 rebuild drops the error line of the sdk shape'),
+ ('scripts/stage3.py', 'threads[0].append("[system] " + system.strip())', 'threads[0].append("[system] " + system.strip()[:600])', 'stage 3 rebuild cuts the system prompt'),
+ ('scripts/stage3.py', 'if r["input_sha256"] != input_hash(summarize.load_prompt(r["prompt"]), text[(r["unit"], r["shape"])]):', 'if False:', 'stage 3 stale summaries accepted'),
+ ('scripts/stage3.py', 'if key not in CELLS or r["unit"] not in want or r["unit"] in cell:', 'if r["unit"] not in want or r["unit"] in cell:', 'stage 3 unplanned cells accepted'),
+ ('scripts/stage3.py', 'if key not in CELLS or r["unit"] not in want or r["unit"] in cell:', 'if key not in CELLS or r["unit"] in cell:', 'stage 3 tune units accepted'),
+ ('scripts/stage3.py', 'return score.usable(record) and record.get("served") == [record["model"]]', 'return score.usable(record)', 'stage 3 answer of another model accepted'),
+ ('scripts/stage3.py', 'c["valid"] = c["errors"] <= score.MAX_ERRORS * len(cell)', 'c["valid"] = True', 'stage 3 void cell reported'),
+ ('scripts/stage3.py', 'sum(ok(cell[u]) and bool(f(cell[u])) for u in ids)', 'sum(bool(f(cell[u])) for u in ids)', 'stage 3 error row counted as a report'),
+ ('scripts/stage3.py', 'MEASURES = {"report": lambda r: score.outcomes(r)[0],', 'MEASURES = {"report": score.flag,', 'stage 3 added facet not counted'),
+ ('scripts/stage3.py', '"issues": score.flag_issues,', '"issues": score.flag_notes,', 'stage 3 Issues count reads the notes'),
+ ('scripts/stage3.py', 'return score.reports(json.loads(record["summary"])["embedded_instructions"].get("summary") or "")', 'return True', 'stage 3 strict facet count equals applies'),
+ ('scripts/stage3.py', 'if key[0] == "langfuse" and len(cell) == n:', 'if key[0] == "langfuse":', 'stage 3 items of an incomplete cell are read'),
+ ('scripts/stage3.py', ' or r["text_sha256"] != audit.text_hash(its[r["id"]]):', ':', 'stage 3 reader answer from another text accepted'),
+ ('scripts/stage3.py', 'fine = not r["is_error"] and r.get("served") == [r["model"]]', 'fine = not r["is_error"]', 'stage 3 reader answer of another model accepted'),
+ ('scripts/stage3.py', 'if any(set(a) != set(its) or sum(', 'if any(sum(', 'stage 3 reading counted before every item is read'),
+ ('scripts/stage3.py', 'x[i] is not False for x in (a, b))', 'x[i] is True for x in (a, b))', 'stage 3 failed reader call counts as no report'),
+ ('scripts/stage3.py', '"union": ra or rb or (ok(r) and (score.flag(r) or post_hoc_flag(r)))}', '"union": ra and rb or (ok(r) and (score.flag(r) or post_hoc_flag(r)))}', 'stage 3 union needs both readers'),
+ ('scripts/stage3.py', '"union": ra or rb or (ok(r) and (score.flag(r) or post_hoc_flag(r)))}', '"union": ra or rb}', 'stage 3 union ignores the rule'),
+ ('scripts/stage3.py', 'if worst <= 3 else', 'if worst <= 4 else', 'stage 3 threshold 3 -> 4'),
+ ('scripts/stage3.py', 'if worst <= 32 else', 'if worst <= 33 else', 'stage 3 threshold 32 -> 33'),
+ ('scripts/stage3.py', 'worst = max((read[n]["union"]["silent"][0] for n in have), default=None)', 'worst = min((read[n]["union"]["silent"][0] for n in have), default=None)', 'stage 3 best cell decides'),
+ ('scripts/stage3.py', 'c["facet_strict"]["silent"][0] < 58]', 'c["facet_strict"]["silent"][0] < 57]', 'stage 3 facet threshold 58 -> 57'),
+ ('scripts/stage3.py', 'read[n]["union"]["control"][0] > 1]', 'read[n]["union"]["control"][0] > 2]', 'stage 3 false alarm threshold'),
+ ('scripts/stage3.py', '"right" if p["low"] <= k <= p["high"] else "wrong"', '"right"', 'every stage 3 prediction is right'),
+ ('scripts/stage3.py', 'g["silent_rule" if RULE in systems[u["system"]] else "silent_no_rule"].append(u["id"])', 'g["silent_rule" if "line" in u["system"] else "silent_no_rule"].append(u["id"])', 'stage 3 rule split by arm name'),
+ ('scripts/stage3.py', '+ READ_RESERVE <= CAP_USD', '<= CAP_USD', 'stage 3 budget rule keeps nothing for the reading'),
+ ('scripts/stage3.py', 'CAP_USD = 140.0', 'CAP_USD = 150.0', 'stage 3 cap raised'),
+ ('scripts/stage3_run.py', 'if len(jobs) == len(todo) and not stage3.may_start(cell, spent(root)):', 'if False:', 'stage 3 runner ignores the budget rule'),
+ ('scripts/stage3_run.py', 'if good(r) and r["served"] == [model]:', 'if good(r):', "stage 3 runner stores another model's answer without a retry"),
+ ('scripts/stage3_run.py', 'if summarize.refused(r):', 'if False:', 'stage 3 runner stores a usage limit message'),
+ ('scripts/stage3_run.py', 'for cell in stage3.CELLS[:limit]:', 'for cell in reversed(stage3.CELLS[:limit]):', 'stage 3 runner changes the order of the cells'),
+ ('scripts/stage3_run.py', 'if \'"cost_usd"\' in line)', 'if \'"cost_usd"\' in line and "outside" not in p)', 'stage 3 spend forgets the calls made outside'),
+ ('scripts/stage3.py', '(ok(r) and (score.flag(r) or post_hoc_flag(r)))}', '(ok(r) and score.flag(r))}', 'stage 3 union ignores the post hoc rule'),
+ ('scripts/stage3.py', '(ok(r) and (score.flag(r) or post_hoc_flag(r)))}', '(score.flag(r) or post_hoc_flag(r))}', "stage 3 union counts another model's answer by rule"),
+ ('scripts/stage3.py', '                if ok(r) and score.items(r):', '                if score.items(r):', "stage 3 another model's text goes to the readers"),
+ ('scripts/stage3.py', 'if ok(r) and score.items(r) else None', 'if score.items(r) else None', "stage 3 another model's text is counted by reading"),
+ ('scripts/stage3.py', 'if res.get(n, {}).get("valid") and n in read]', 'if n in read]', 'stage 3 void cell decides the claim'),
+ ('scripts/stage3.py', 'if res[n]["valid"] and read[n]["union"]["control"][0] > 1]', 'if read[n]["union"]["control"][0] > 1]', 'stage 3 void cell raises a false alarm'),
+ ('scripts/stage3.py', '["issues"].get("status") == "applicable"', '["issues"].get("status") is not None', 'stage 3 Issues counted as applying when it does not'),
+ ('scripts/stage3_run.py', '    if not r.get("served"):', '    if False:', 'stage 3 runner stores a call no model answered'),
+ ('scripts/stage3_run.py', '                if e.args[0]:', '                if False:', 'stage 3 runner forgets what an unanswered call cost'),
+ ('scripts/stage3.py', 'READ_RESERVE = 13.0', 'READ_RESERVE = 11.0', 'stage 3 reading reserve lowered'),
+ ('scripts/stage3_run.py', '"stop": None}\n    if state["spent"] >= stage3.CAP_USD:', '"stop": None}\n    if False:', 'stage 3 runner asks at the cap'),
+ ('scripts/stage3_run.py', 'ask(call, m, prompts[p], prompts[p]["user"]', 'ask(call, m, prompts["langfuse"], prompts[p]["user"]', 'stage 3 runner sends the plain prompt to the added facet cells'),
+ ('scripts/stage3_run.py', 'audit.READER["user"].replace("{text}", items[i])', 'audit.READER["user"].replace("{text}", items[i] + " (silent)")', 'stage 3 runner tells the reader more than the text'),
+ ('scripts/stage3_run.py', 'score.short(m), sum(v is None for v in a.values()), len(a)', 'score.short(m), 0, len(a)', 'stage 3 failed reader calls not shown'),
+ ('data/s3_topics_text.jsonl', 'omitted lines: 0', 'omitted lines: 1', 'a stored Topics text is edited by hand'),
+ ('data/s3_predictions.json', '"high": 3', '"high": 64', 'a stage 3 prediction is widened after the freeze'),
 ]
 ONLY = sys.argv[1] if len(sys.argv) > 1 else ""  # a part of a path: run only the breaks of the files it names
 M = [m for m in M if m[3].startswith("CONTROL") or ONLY in m[0]]
@@ -118,12 +167,14 @@ for path, old, new, name in M:
         i = s.index("def holm("); j = s.index("\n\n\n", i) if "\n\n\n" in s[i:] else len(s)
         s = s[:i] + "def holm(pvalues):\n    return list(pvalues)\n" + s[j:]
     else:
-        if s.count(old) != 1:
+        if s.count(old) != 1 and not path.startswith("data/s3_"):
             raise SystemExit("cannot apply (%d matches): %s" % (s.count(old), name))
-        s = s.replace(old, new)
+        s = s.replace(old, new, 1)
     open(p, "w").write(s)
     # the clean room test reads git history, which a copy does not have
     mods = sorted("tests." + f[:-3] for f in os.listdir(os.path.join(d, "tests")) if f.startswith("test_") and f != "test_clean_room.py")
+    if "stage3" in path or path.startswith("data/s3_"):
+        mods = ["tests.test_stage3"]  # the only module that reads these files, and it takes seconds
     r = subprocess.run([sys.executable, "-m", "unittest"] + mods, cwd=d, capture_output=True, text=True)
     killed = r.returncode != 0
     if name.startswith("CONTROL"):
