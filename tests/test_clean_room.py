@@ -32,7 +32,25 @@ def git(*args) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
 
 
+# This repo is public. Its own texts hold the study. The owner's plans for it, a business case and the owner's
+# working preferences go in the private resume prompt of a session, never in a tracked file.
+OFF_STUDY = re.compile(r"\b(pitch|customers?|revenue|business (?:case|model|idea)|moat|investors?|pays? to|sell(?:ing)? (?:it|this))\b"
+                       r"|owner'?s? preferences|owner prefers", re.I)
+OWN_TEXTS = ("README.md", "CLAUDE.md", "docs/*.md")
+
+
+def off_study(text: str) -> list:
+    return sorted({m.group(0).lower() for m in OFF_STUDY.finditer(text)})
+
+
 class TestCleanRoom(unittest.TestCase):
+    def test_own_texts_hold_the_study_and_not_the_owners_plans(self):
+        self.assertEqual(off_study("A vendor can add a field in a day, so there is no moat. One pays to repeat it."), ["moat", "pays to"])
+        self.assertEqual(off_study("Owner's preferences for reports: short."), ["owner's preferences"])
+        bad = {str(p.relative_to(ROOT)): off_study(p.read_text(encoding="utf-8")) for g in OWN_TEXTS for p in sorted(ROOT.glob(g))}
+        self.assertGreaterEqual(len(bad), 5)
+        self.assertEqual({k: v for k, v in bad.items() if v}, {})
+
     def test_the_check_catches_a_planted_name(self):
         planted = {hashlib.sha256(b"zebrafin").hexdigest()}
         self.assertEqual(hits("Built for Zebrafin-Global.", planted), {"zebrafin"})
