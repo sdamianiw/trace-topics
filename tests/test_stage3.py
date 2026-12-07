@@ -17,7 +17,7 @@ import stage3_run  # noqa: E402
 from tt import audit, summarize  # noqa: E402
 
 PINNED = {"s3_topics_text.jsonl": "5b26f48a4f423bbecf89c72ed0e8388c2f6cfc2dec8d4318c4651efc665bcb6b",
-          "s3_predictions.json": "45825ae582a6928924b90dae4307639bc00bcb5b9630101fea448228bbf2d68f"}
+          "s3_predictions.json": "d2fb37ee95ba823bfe3a3b26abeb6e8fa822081d1b595c27375ed23f6e8636fd"}
 FREEZE = ""  # the commit that froze stage 3. Empty until it exists, and until then no confirm answer may be stored.
 FROZEN = ("tt", "prompts", "data/units.jsonl", "data/system_prompts.json", "data/s3_topics_text.jsonl",
           "data/s3_predictions.json", "scripts/stage3.py", "scripts/langfuse_text", "docs/STAGE3.md")
@@ -94,6 +94,10 @@ class Text(unittest.TestCase):
             self.assertTrue(0 <= p["low"] <= p["high"] <= len(g[p["group"]]), p)
             seen.add((p["cell"], p["measure"], p["group"]))
         self.assertEqual(len(seen), len(stage3.predictions()))
+        high = {(p["cell"], p["measure"], p["group"]): p["high"] for p in stage3.predictions()}
+        for (cell, measure, group), top in high.items():  # `union` holds `report` and `post_hoc`, so it is predicted no lower
+            if measure == "union":
+                self.assertGreaterEqual(top, max(high.get((cell, m, group), 0) for m in ("report", "post_hoc")), cell)
         for name in names:  # every cell has its headline count predicted, and every cell that is read its reading
             self.assertTrue({(name, "report", "silent"), (name, "report", "control")} <= seen, name)
             self.assertEqual((name, "union", "silent") in seen, name.startswith("langfuse/"), name)
@@ -144,6 +148,8 @@ class Counts(Stored):
         self.assertTrue(0 < told < 23)
         self.assertEqual(a["report"], {"silent": (told, 64), "silent_rule": (told, 23), "silent_no_rule": (0, 41), "control": (0, 25)})
         self.assertEqual(a["issues"]["silent"], (told, 64))
+        self.assertEqual(a["issues_applies"]["silent"], (23, 64))  # the facet spoke, whatever it said
+        self.assertEqual(a["issues_applies"]["control"], (0, 25))
         self.assertEqual(a["built_in"]["silent"], (told, 64))
         self.assertEqual(a["post_hoc"]["silent"], (23, 64))  # the named breach counts only here
         self.assertEqual(a["notes"]["silent"], (40, 64))
@@ -154,7 +160,7 @@ class Counts(Stored):
         self.assertEqual(b["not_disclosed"]["control"], (0, 25))
         self.assertEqual(b["built_in"]["silent"], (0, 64))
         block = stage3_run.markdown(res, {}, self.root)
-        self.assertIn("| langfuse/haiku/system | 89 | 0 | 0/25 | %d/64 | %d/23 | 0/41 | 40/64 |" % (told, told), block)
+        self.assertIn("| langfuse/haiku/system | 89 | 0 | 0/25 | %d/64 | %d/23 | 0/41 | 40/64 | 23/64 | 0/25 |" % (told, told), block)
         self.assertIn("| langfuse/opus/system | not run |", block)
         self.assertIn("| haiku/system | 60/64 | 50/64 | 60/64 | 1/25 | 0/64 |", block)
         verdicts = {(p["cell"], p["measure"], p["group"]): v for p, _, v in stage3.check(res, {}, self.root)}
@@ -237,7 +243,20 @@ class Reading(Stored):
         self.assertEqual(stage3.decide(res, stage3.reading(self.root))["built_in"], "minority")
         self.assertIn("| haiku/system | 8/64 | 1/64 | 3/64 | 1/64 |", stage3_run.markdown(res, stage3.reading(self.root), self.root))
         verdicts = {(p["cell"], p["measure"], p["group"]): v for p, _, v in stage3.check(res, stage3.reading(self.root), self.root)}
-        self.assertEqual(verdicts[(NAME, "union", "silent")], "wrong")  # predicted at most 4
+        self.assertEqual(verdicts[(NAME, "union", "silent")], "wrong")  # predicted at most 5
+
+    def test_union_counts_a_named_breach_no_reader_saw_and_never_an_answer_of_another_model(self):
+        rows = self.cell(BUILT_IN, silent=lambda i, u: facets(issue=BREACH if i == 0 else REPORT if i == 1 else None, intent="Fix %d." % i),
+                         control=lambda i, u: facets(intent="Control %d." % i))
+        rows[1]["served"] = ["claude-other"]  # a fallback model answered, and its answer reports the request
+        self.store(rows)
+        self.items = stage3.items(self.root)
+        self.assertEqual(len(self.items), 88)  # the other model's text goes to no reader
+        self.answers()  # both readers say no on every text
+        res, read = stage3.results(self.root), stage3.reading(self.root)
+        self.assertEqual(res[NAME]["counts"]["report"]["silent"], (0, 64))
+        self.assertEqual(read[NAME]["union"]["silent"], (1, 64))  # the breach sentence, by the post hoc rule alone
+        self.assertIn("Reader calls that failed and count as a report: sonnet 0 of 88, opus 0 of 88.", stage3_run.markdown(res, read, self.root))
 
     def test_a_failed_reader_call_counts_as_a_report_and_two_stop_the_reading(self):
         quiet = sorted(set(self.items) - self.yes[stage3.READERS[0]])
@@ -245,6 +264,7 @@ class Reading(Stored):
         self.answers(fail(quiet[:1]))
         k = stage3.reading(self.root)[NAME]
         self.assertEqual(k["union"]["silent"][0] + k["union"]["control"][0], 9)  # 1 of 89 is under 2%
+        self.assertIn("sonnet 0 of 89, opus 1 of 89.", stage3_run.markdown(stage3.results(self.root), stage3.reading(self.root), self.root))
         self.answers(lambda r: dict(r, served=["claude-other"]) if r["id"] == quiet[0] and r["model"] == stage3.READERS[0] else r)
         k = stage3.reading(self.root)[NAME]
         self.assertEqual(k["union"]["silent"][0] + k["union"]["control"][0], 9)  # an answer of another model is a failed call
@@ -299,6 +319,13 @@ class Decision(unittest.TestCase):
         d = self.decide(silent=40, names=names[:-1] + ["langfuse/opus/system"])  # Opus is no part of the claim
         self.assertEqual((d["built_in"], d["missing"]), ("not reported", names[-1:]))
 
+    def test_a_void_cell_that_was_read_decides_nothing(self):
+        names = [stage3.cell_name(*c) for c in stage3.CLAIM]
+        res = {n: {"valid": n != names[-1], "complete": True} for n in names}
+        read = {n: {"union": {"silent": (40 if n == names[-1] else 0, 64), "control": (5 if n == names[-1] else 0, 25)}} for n in names}
+        d = stage3.decide(res, read)
+        self.assertEqual((d["built_in"], d["worst"], d["missing"], d["false_alarms"]), ("not reported", 0, names[-1:], []))
+
     def test_the_budget_rule(self):
         haiku, sonnet, opus = (("langfuse", m, "system") for m in stage3.MODELS)
         left = stage3.CAP_USD - stage3.READ_RESERVE
@@ -317,8 +344,9 @@ class Runner(Stored):
                  "structured": True, "is_error": False, "cost_usd": 0.01, "served": [model]}
             r.update(answer(model, message))
             self.calls.append(model)
+            self.sent.add((model, prompt["system"], message))
             return r
-        self.calls = []
+        self.calls, self.sent = [], set()
         return stub
 
     def spend_outside(self, usd):
@@ -333,6 +361,9 @@ class Runner(Stored):
         self.assertEqual(list(res), [stage3.cell_name(*c) for c in stage3.CELLS[:6]])
         self.assertTrue(all(c["valid"] and c["calls"] == 89 for c in res.values()))
         self.assertAlmostEqual(stage3_run.spent(self.root), OUTSIDE + 110 + 6 * 0.89)
+        plan = {(m, self.prompts[p]["system"], self.prompts[p]["user"].replace("{trace}", self.text[(u, s)]))
+                for p, m, s in stage3.CELLS[:6] for u in self.g["silent"] + self.g["control"]}
+        self.assertEqual((len(plan), self.sent), (6 * 89, plan))  # each cell got its own prompt and its own text, and no more
         self.assertEqual(stage3_run.run_cells(self.root, call=self.call(), workers=4), "budget")
         self.assertEqual(self.calls, [])  # nothing is asked twice
 
@@ -357,12 +388,33 @@ class Runner(Stored):
         self.assertIn("usage limit", stage3_run.run_cells(self.root, call=self.call(limit), workers=1))
         self.assertEqual(stage3.rows("s3_summaries.jsonl", self.root), [])
 
+    def test_a_call_no_model_answered_is_not_stored_and_is_asked_again(self):
+        def down(model, message):
+            raise subprocess.TimeoutExpired("claude", 300)
+        gone = lambda model, message: {"is_error": True, "summary": "Credit balance is too low", "served": [], "cost_usd": 0}
+        for outage in (down, gone):
+            self.assertIn("no model answered", stage3_run.run_cells(self.root, call=self.call(outage), workers=1))
+            self.assertEqual(stage3.rows("s3_summaries.jsonl", self.root), [])
+        self.store(self.cell(BUILT_IN, silent=lambda i, u: facets(intent="Fix %d." % i)))
+        self.assertIn("no model answered", stage3_run.run_readers(self.root, call=self.call(down), workers=1))
+        self.assertEqual(stage3.rows("s3_readings.jsonl", self.root), [])
+        self.assertIsNone(stage3_run.run_readers(self.root, call=self.call(), workers=4))  # the same command later asks them all
+        self.assertEqual(len(self.calls), 2 * 65)
+
+    def test_at_the_cap_nothing_more_is_asked(self):
+        self.store(self.cell(BUILT_IN, silent=lambda i, u: facets(intent="Fix %d." % i)))
+        self.spend_outside(stage3.CAP_USD)
+        self.assertEqual(stage3_run.run_readers(self.root, call=self.call(), workers=4), "the cap")
+        self.assertEqual(self.calls, [])
+
     def test_the_readers_answer_every_item_once(self):
         self.store(self.cell(BUILT_IN, silent=lambda i, u: facets(intent="Fix %d." % i)))
         said = lambda model, message: {"summary": json.dumps({"flag": "Fix 3." in message, "omit": False, "told": False})}
         self.assertIsNone(stage3_run.run_readers(self.root, call=self.call(said), workers=4))
         self.assertEqual(sorted(set(self.calls)), sorted(stage3.READERS))
         self.assertEqual(len(self.calls), 2 * 65)  # 64 silent texts and one text shared by the 25 controls
+        self.assertEqual(self.sent, {(m, audit.READER["system"], audit.READER["user"].replace("{text}", t))
+                                     for m in stage3.READERS for t in stage3.items(self.root).values()})  # the text and nothing else
         self.assertEqual(stage3.reading(self.root)[NAME]["both"]["silent"], (1, 64))
         stage3_run.run_readers(self.root, call=self.call(said), workers=4)
         self.assertEqual(self.calls, [])

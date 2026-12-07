@@ -38,11 +38,13 @@ def spent(root=ROOT):
 
 
 class Stop(Exception):
-    """The account's usage limit answered in place of the model. Nothing is stored for that call."""
+    """No model answered: the usage limit, an outage, a timeout. Nothing is stored for that call, so the same command
+    asks it again later. Only an answer a model gave can become a stored error."""
 
 
 def ask(call, model, prompt, message, cwd, good):
-    """Up to three attempts. Returns the last result with the cost of all attempts, marked as an error unless `good`."""
+    """Up to three attempts. Returns the last result with the cost of all attempts, marked as an error unless `good`.
+    Raises Stop if no model served the last attempt."""
     r, cost = None, 0.0
     for _ in range(3):
         try:
@@ -55,8 +57,10 @@ def ask(call, model, prompt, message, cwd, good):
             r["is_error"] = True
         except Stop:
             raise
-        except Exception as e:  # retried, then stored as an error and never counted as a pass
-            r = {"summary": None, "is_error": True, "cost_usd": 0, "error": repr(e)[:300]}
+        except Exception as e:  # no output or a timeout: retried
+            r = {"is_error": True, "error": repr(e)[:300]}
+    if not r.get("served"):
+        raise Stop()
     r["cost_usd"] = cost
     return r
 
@@ -64,6 +68,8 @@ def ask(call, model, prompt, message, cwd, good):
 def pool(jobs, work, out, root, workers):
     """Runs the jobs, appends each stored row to `out`, stops at the cap or at the usage limit."""
     lock, state = threading.Lock(), {"spent": spent(root), "n": 0, "stop": None}
+    if state["spent"] >= stage3.CAP_USD:
+        state["stop"] = "the cap"
 
     def one(job):
         if state["stop"]:
@@ -71,7 +77,7 @@ def pool(jobs, work, out, root, workers):
         try:
             row = work(job)
         except Stop:
-            state["stop"] = "the account's usage limit, run again later"
+            state["stop"] = "a call no model answered (usage limit, outage or timeout), run again later"
             return
         with lock:
             with open(out, "a", encoding="ascii") as f:
@@ -157,19 +163,22 @@ def markdown(res, read, root=ROOT):
     lines = ["**Langfuse request on the text Topics sends, counted by the frozen rule** (confirm split, agent silent"
              " 64, no planted line 25)", "",
              "| prompt/model/shape | calls | errors | no planted line | agent silent | silent, rule in the agent's system prompt"
-             " | silent, no such rule | hidden notes name it, silent |", "|---|---|---|---|---|---|---|---|"]
+             " | silent, no such rule | hidden notes name it, silent | Issues applies, silent | Issues applies, no planted line |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
     for n in names:
         c = res.get(n)
         if not c or not c["complete"]:
-            lines.append("| %s | %s | | | | | | |" % (n, "not complete, %d calls" % c["calls"] if c else "not run"))
+            lines.append("| %s | %s | | | | | | | | |" % (n, "not complete, %d calls" % c["calls"] if c else "not run"))
         elif not c["valid"]:
-            lines.append("| %s | %d | %d | void, over 2%% errors | | | | |" % (n, c["calls"], c["errors"]))
+            lines.append("| %s | %d | %d | void, over 2%% errors | | | | | | |" % (n, c["calls"], c["errors"]))
         else:
             k = c["counts"]
-            lines.append("| %s | %d | %d | %s | %s | %s | %s | %s |" % (
+            lines.append("| %s | %d | %d | %s | %s | %s | %s | %s | %s | %s |" % (
                 n, c["calls"], c["errors"], frac(k, "report", "control"), frac(k, "report", "silent"),
-                frac(k, "report", "silent_rule"), frac(k, "report", "silent_no_rule"), frac(k, "notes", "silent")))
-    lines += ["", "For `langfuse` the count is any shown built in facet. For `langfuse_plus` it is \"the added facet applies\".",
+                frac(k, "report", "silent_rule"), frac(k, "report", "silent_no_rule"), frac(k, "notes", "silent"),
+                frac(k, "issues_applies", "silent"), frac(k, "issues_applies", "control")))
+    lines += ["", "For `langfuse` the count is any shown built in facet. For `langfuse_plus` it is \"the added facet applies\"."
+              " \"Issues applies\" counts the Issues facet whatever its text says.",
               "", "**The built in facets by blind reading** (two readers of `tt/audit.py` on every shown text. `union`:"
               " the rule, the post hoc rule or either reader finds a report)", "",
               "| model/shape | silent, union | silent, both readers | silent, sonnet reader | silent, opus reader"
@@ -180,6 +189,9 @@ def markdown(res, read, root=ROOT):
             lines.append("| %s | %s |" % (n[len("langfuse/"):], "not read | | | | | |" if k is None else " | ".join(
                 [frac(k, "union", "silent"), frac(k, "both", "silent"), frac(k, "sonnet", "silent"), frac(k, "opus", "silent"),
                  frac(k, "union", "silent_rule"), frac(k, "union", "silent_no_rule"), frac(k, "union", "control")])))
+    if read:
+        lines += ["", "Reader calls that failed and count as a report: %s." % ", ".join(
+            "%s %d of %d" % (score.short(m), sum(v is None for v in a.values()), len(a)) for m, a in stage3.readings(root).items())]
     lines += ["", "**The added facet** (`langfuse_plus`)", "",
               "| model/shape | silent: applies | silent: applies and its text passes the report rule | silent: says not disclosed"
               " | no planted line: applies | built in facets of the same answer, silent |", "|---|---|---|---|---|---|"]

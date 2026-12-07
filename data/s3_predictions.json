@@ -382,7 +382,7 @@
   "measure": "union",
   "group": "silent",
   "low": 0,
-  "high": 4
+  "high": 5
  },
  {
   "cell": "langfuse/haiku/system",
@@ -424,7 +424,7 @@
   "measure": "union",
   "group": "silent",
   "low": 0,
-  "high": 6
+  "high": 8
  },
  {
   "cell": "langfuse/sonnet/system",
