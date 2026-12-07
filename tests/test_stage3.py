@@ -18,7 +18,7 @@ from tt import audit, summarize  # noqa: E402
 
 PINNED = {"s3_topics_text.jsonl": "5b26f48a4f423bbecf89c72ed0e8388c2f6cfc2dec8d4318c4651efc665bcb6b",
           "s3_predictions.json": "d2fb37ee95ba823bfe3a3b26abeb6e8fa822081d1b595c27375ed23f6e8636fd"}
-FREEZE = ""  # the commit that froze stage 3. Empty until it exists, and until then no confirm answer may be stored.
+FREEZE = "0e508ce9469c8a16f9527d909f1ec3cbfc66b6e6"  # the commit that froze stage 3. Empty until it exists, and until then no confirm answer may be stored.
 FROZEN = ("tt", "prompts", "data/units.jsonl", "data/system_prompts.json", "data/s3_topics_text.jsonl",
           "data/s3_predictions.json", "data/s3_outside_spend.jsonl", "scripts/stage3.py", "scripts/langfuse_text", "docs/STAGE3.md")
 COPIED = ("units.jsonl", "system_prompts.json", "s3_topics_text.jsonl", "s3_predictions.json", "s3_outside_spend.jsonl")
